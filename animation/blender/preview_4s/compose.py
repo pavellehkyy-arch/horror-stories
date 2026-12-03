@@ -60,17 +60,24 @@ def main():
         Image.alpha_composite(base, tl).convert('RGB').save(os.path.join(cdir, f'c{i + 1:04d}.png'))
     dur = len(frames) / FPS
     wav = os.path.join(cdir, 'hum.wav')
-    # podkres: nízký hum motoru + rachot, dva otřesy (0,9 s a 2,45 s), střih na C ztiší
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error',
-        '-f', 'lavfi', '-i', f'anoisesrc=color=brown:amplitude=0.5:duration={dur}:seed=14',
-        '-f', 'lavfi', '-i', f'sine=frequency=48:duration={dur}',
-        '-f', 'lavfi', '-i', f'sine=frequency=96:duration={dur}',
-        '-filter_complex',
-        '[0]lowpass=f=180,volume=0.9[n];[1]volume=0.35[s1];[2]volume=0.12,tremolo=f=7:d=0.4[s2];'
-        '[n][s1][s2]amix=inputs=3:normalize=0,'
-        "volume='1+1.8*exp(-pow((t-0.9)*9,2))+1.8*exp(-pow((t-2.45)*9,2))-0.35*gte(t,2.9)':eval=frame,"
-        'afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.25,alimiter=limit=0.7' % (dur - 0.25),
-        wav], check=True)
+    sfx = os.environ.get('SFX', os.path.join(HERE, 'sfx_bus_elevenlabs.mp3'))
+    if os.path.exists(sfx):  # zvuk z ElevenLabs, srovnaný na hlasitost pro sociální sítě
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sfx, '-t', f'{dur}',
+            '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.1,afade=t=out:st=%.2f:d=0.2' % (dur - 0.2),
+            '-ar', '48000', wav], check=True)
+        sfx = None
+    if sfx is not None:  # bez souboru: syntetický podkres
+        # podkres: nízký hum motoru + rachot, dva otřesy (0,9 s a 2,45 s), střih na C ztiší
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error',
+            '-f', 'lavfi', '-i', f'anoisesrc=color=brown:amplitude=0.5:duration={dur}:seed=14',
+            '-f', 'lavfi', '-i', f'sine=frequency=48:duration={dur}',
+            '-f', 'lavfi', '-i', f'sine=frequency=96:duration={dur}',
+            '-filter_complex',
+            '[0]lowpass=f=180,volume=0.9[n];[1]volume=0.35[s1];[2]volume=0.12,tremolo=f=7:d=0.4[s2];'
+            '[n][s1][s2]amix=inputs=3:normalize=0,'
+            "volume='1+1.8*exp(-pow((t-0.9)*9,2))+1.8*exp(-pow((t-2.45)*9,2))-0.35*gte(t,2.9)':eval=frame,"
+            'afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.25,alimiter=limit=0.7' % (dur - 0.25),
+            wav], check=True)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS),
         '-i', os.path.join(cdir, 'c%04d.png'), '-i', wav,
         '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'slow',
