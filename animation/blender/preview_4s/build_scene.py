@@ -560,6 +560,7 @@ def kid(name, loc, rot_z, skin, top, pants, hair, scale=1.0, c='characters', fac
     return KIDS[name]
 
 DRV = {}
+DRV_LID, DRV_BROW = 0.038, 0.047   # víčka napůl přes oči, obočí nízko
 
 def mirror():
     """Zpětné zrcátko natočené tak, aby Eli ze sedadla 14 viděl oči řidiče."""
@@ -594,16 +595,17 @@ def driver():
     hair = sphere('drv_hair', (0, -0.008, 0.02), 0.12, mat('#2b2622', 0.95), C, parent=head, scale=(1, 1.05, 1.1), seg=32)
     cut_cap(hair, lambda x, y, z: (z > 0.058) or (y < -0.03 and z > -0.07))
     sphere('drv_nose', (0, 0.124, -0.015), 0.02, mat('#a87a5a', 0.6), C, parent=head, scale=(0.9, 0.9, 1.2))
-    sphere('drv_mouth', (0, 0.112, -0.068), 0.024, mat('#5a352a', 0.6), C, parent=head, scale=(1, 0.3, 0.22))
+    # záporák: úzký křivý úšklebek, svraštělé obočí do V, těžká víčka, kruhy pod očima, oči bez odlesku
+    sphere('drv_mouth', (0.008, 0.113, -0.07), 0.026, mat('#4a2a22', 0.6), C, parent=head, scale=(1.15, 0.3, 0.1)).rotation_euler = (0, -0.18, 0)
     for s in (-1, 1):
-        sphere(f'drv_eyew{s}', (s * 0.043, 0.1, 0.018), 0.029, mat(EYE_W, 0.35), C, parent=head, scale=(1, 0.55, 1.0))
-        sphere(f'drv_lid{s}', (s * 0.043, 0.1, 0.05), 0.031, sk, C, parent=head, scale=(1.05, 0.62, 0.42))
-        box(f'drv_brow{s}', (s * 0.046, 0.112, 0.056), (0.05, 0.02, 0.013), mat('#2b2622', 0.8), C, bevel=0.005, parent=head,
-            rot=(0, s * 0.12, 0))
+        sphere(f'drv_eyew{s}', (s * 0.043, 0.1, 0.018), 0.029, mat('#e4ddcf', 0.35), C, parent=head, scale=(1, 0.55, 1.0))
+        sphere(f'drv_bag{s}', (s * 0.044, 0.101, -0.006), 0.03, mat('#5f4a40', 0.7), C, parent=head, scale=(0.95, 0.5, 0.28))
+        sphere(f'drv_lid{s}', (s * 0.043, 0.1, DRV_LID), 0.031, sk, C, parent=head, scale=(1.05, 0.62, 0.42))
+        box(f'drv_brow{s}', (s * 0.045, 0.114, DRV_BROW), (0.058, 0.022, 0.018), mat('#1c1916', 0.8), C, bevel=0.006, parent=head,
+            rot=(0, -s * 0.38, 0))
     gaze = empty('drv_gaze', (0, 0, 0), C, parent=head)
     for s in (-1, 1):
-        sphere(f'drv_pupil{s}', (s * 0.043, 0.114, 0.016), 0.016, mat(PUPIL, 0.2), C, parent=gaze, scale=(1, 0.5, 1.1))
-        sphere(f'drv_glint{s}', (s * 0.043 + 0.006, 0.121, 0.026), 0.004, mat('#ffffff', 0.2, emit=2.0), C, parent=gaze)
+        sphere(f'drv_pupil{s}', (s * 0.043, 0.114, 0.012), 0.013, mat('#0b0b0c', 0.2), C, parent=gaze, scale=(1, 0.5, 1.0))
     DRV['gaze'], DRV['head'] = gaze, head
     # vyšívka PRICE na zádech
     ty = -0.205 - 0.002
@@ -724,10 +726,10 @@ def animate_faces(eli, nina, theo):
     for f, rx, rz in ((1, -0.02, 0.0), (96, -0.02, 0.0), (104, 0.05, -0.09), (F_END, 0.05, -0.09)):
         key(g, 'rotation_euler', f, rx, 0)
         key(g, 'rotation_euler', f, rz, 2)
-    for f, z in ((1, 0.056), (97, 0.056), (104, 0.049), (F_END, 0.048)):  # obočí se stáhne
+    for f, z in ((1, DRV_BROW), (97, DRV_BROW), (104, DRV_BROW - 0.006), (F_END, DRV_BROW - 0.007)):  # obočí se stáhne
         for s in (-1, 1):
             key(bpy.data.objects[f'drv_brow{s}'], 'location', f, z, 2)
-    for f, z in ((1, 0.05), (89, 0.05), (91, 0.012), (93, 0.05), (F_END, 0.05)):  # mrknutí
+    for f, z in ((1, DRV_LID), (89, DRV_LID), (91, 0.012), (93, DRV_LID), (104, DRV_LID - 0.004), (F_END, DRV_LID - 0.004)):  # mrknutí, pak přimhouří
         for s in (-1, 1):
             key(bpy.data.objects[f'drv_lid{s}'], 'location', f, z, 2)
     key(theo['mouth'], 'scale', 1, 1.3, 0)
