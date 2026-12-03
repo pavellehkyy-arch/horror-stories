@@ -40,8 +40,8 @@ CAPS = [  # (od, do, text, mluvené)
     (151.0, 154.0, 'Eli?', True),
 ]
 SOUNDS = [  # (soubor, začátek s, hlasitost, ořez začátku s)
-    ('marcus_raw.mp3', 41.5 - 0.24, 1.6, 0.0),
-    ('eli_raw.mp3', 151.0 - 1.68, 1.5, 0.0),
+    ('marcus_raw.mp3', 41.5 - 0.13, 1.6, 0.0),
+    ('eli_raw.mp3', 151.0, 1.5, 1.55),  # před slovem je krátký nádech, ořez,
     ('brakes_door.mp3', 62.8, 0.8, 0.0),
     ('brakes_door.mp3', 70.2, 0.6, 2.0),
     ('steps.mp3', 98.0, 0.7, 0.0),
