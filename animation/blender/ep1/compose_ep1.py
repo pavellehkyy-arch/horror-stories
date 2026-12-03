@@ -78,7 +78,7 @@ def caption(im, t):
         f = font(84)
         outlined(d, (W // 2, 300), "Mr. Price's jacket.", f, (255, 255, 255))
         if t > 1.2:
-            outlined(d, (W // 2, 400), 'Not Mr. Price.', f, SIGNAL)
+            outlined(d, (W // 2, 410), 'Not Mr. Price.', f, SIGNAL)
 
 def card(im, box, r=34, fill=(22, 24, 27, 235)):
     lay = Image.new('RGBA', im.size, (0, 0, 0, 0))
@@ -179,7 +179,7 @@ def audio(path):
         return None
     duck = ','.join(f"volume=enable='between(t,{t - 1.0},{t})':volume=0.15" for t, *_ in RULES)
     duck += ",volume=enable='between(t,135.8,140.0)':volume=0.2"  # 2 s ticho po zazvonění
-    flt.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0,{duck},alimiter=limit=0.95[out]')
+    flt.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0,{duck},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[out]')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(flt),
                     '-map', '[out]', '-t', str(DUR), '-ac', '2', '-ar', '44100', path], check=True)
     return path
