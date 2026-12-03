@@ -138,8 +138,8 @@ def toon_outlines(px=0.008):
         dims = [d for d in ob.dimensions if d > 1e-4]
         if not dims:
             continue
-        w = min(px, 0.12 * min(dims))      # malé věci (oči, odlesky) jen tenký obrys
-        if w < 0.0015:
+        w = ob.get('ol') or min(px, 0.12 * min(dims))  # malé věci (oči, odlesky) jen tenký obrys; 'ol' = ruční tloušťka
+        if w < 0.0008 or ('ol' not in ob and w < 0.0015):
             continue
         ob.data.materials.append(m)
         s = ob.modifiers.new('toon_hull', 'SOLIDIFY')
