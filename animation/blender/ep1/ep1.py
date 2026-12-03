@@ -323,12 +323,13 @@ def s_count(t, tl):
     vis(hood=True); scenery(13.5); heads(t)
     st = ramp(tl, 0.0, 0.6)
     step = min(4, int(tl * 1.6))
-    drv(stand=st, turn=st, point=ramp(tl, 0.4, 0.9), count=st * (-0.3 + 0.15 * step), gaze_eli=0.3)
+    drv(stand=st, turn=st, point=ramp(tl, 0.4, 0.9), count=st * (-0.3 + 0.15 * step), gaze_eli=0.3,
+        mouth=talk(tl, 0.3, 4.3) * ((tl - 0.3) % 1.36 < 1.1))  # „Eleven… twelve… thirteen…“
     cam(EYE, Vector((-0.5, YF - 1.2, 1.4)), 38, t, k=0.5)
 
 def s_girl(t, tl):
     vis(hood=True); heads(t)
-    drv(gaze_eli=1)
+    drv(gaze_eli=1, mouth=talk(tl, 4.4, 6.6))  # „Not today, Jenna. Sit down.“
     kid_z(S['girl'], 0.3 * (ramp(tl, 1.0, 2.0) - ramp(tl, 5.0, 6.0)))
     scenery(13.5 - 0.5 * V * max(0.0, tl - 6.0) ** 2 / 2)
     cam(EYE, AISLE + Vector((0.3, 0, 0)), 26, t, k=0.5)
@@ -411,7 +412,7 @@ def woman_face(tl, say=None):
     for s in (-1, 1):
         bpy.data.objects[f'w_pupil{s}'].location.z = 0.018 - 0.006
     S['w_head'].rotation_euler = (0.18, 0, 0.0)  # dívá se dolů na Eliho
-    m = talk(tl, *say) if say else 0.0
+    m = max([talk(tl, a, b) for a, b in say] or [0.0]) if say else 0.0
     S['w_mouth'].scale = (1.3, 0.3, 0.12 + 0.2 * m)
 
 def s_door(t, tl):
@@ -423,7 +424,7 @@ def s_door(t, tl):
 def s_eli(t, tl):
     vis(interior=False, hood=True, phone=tl > 3.0); scenery(0)
     S['hinge'].rotation_euler = (0, 0, math.radians(95))
-    woman_face(tl, (0.8, 1.6))
+    woman_face(tl, [(0.8, 1.6)])
     if tl < 3.0:
         cam(Vector((11.35, 59.95, G + 1.54)), Vector((12.7, 60.0, G + 1.58)), 40, t, k=0.3)
     else:
@@ -433,7 +434,7 @@ def s_eli(t, tl):
 def s_rule6(t, tl):
     vis(interior=False, hood=True); scenery(0)
     S['hinge'].rotation_euler = (0, 0, math.radians(95))
-    woman_face(tl)
+    woman_face(tl, [(3.0, 5.8), (6.0, 7.5)])  # „Come in, sweetheart…“ / „We've been waiting…“
     cam(Vector((10.7, 59.9, G + 1.54)), Vector((12.7, 60.0, G + 1.45)), 26 + 4 * tl / 8, t, k=0.3)
 
 def s_choice(t, tl):

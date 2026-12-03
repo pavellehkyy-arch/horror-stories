@@ -25,23 +25,45 @@ RULES = [  # (čas, hodiny, text, délka)
     (94.6, '07:24', "Don't run on the road. House with the light.", 3.0),
     (160.8, '07:31', 'Do NOT go inside.', 5.0),
 ]
-CAPS = [  # (od, do, text, mluvené)
-    (4.3, 7.8, 'Nobody else looked up.', False),
-    (9.0, 13.0, "I wasn't supposed to have a phone.", False),
-    (22.0, 27.0, "She couldn't hear me.", False),
-    (35.5, 39.0, "I didn't say his name.", False),
-    (41.5, 44.2, 'Sit down, Marcus.', True),
-    (46.5, 49.8, 'He knows our names.', False),
-    (55.0, 59.0, "He didn't turn.", False),
-    (64.5, 67.8, "He's counting.", False),
-    (70.0, 75.0, 'The doors closed before she stood up.', False),
-    (100.0, 104.0, 'The first house was dark.', False),
-    (124.0, 129.0, 'Doors open. Nobody got off.', False),
-    (151.0, 154.0, 'Eli?', True),
+# Repliky: (soubor, od s v souboru, do s, kdy v sekundách videa, hlasitost, titulek nebo None, postava = růžově)
+VO = 1.5
+LINES = [
+    ('vo_a.mp3', 0.08, 3.96, 0.3, VO, None, False),  # hook má vlastní nápis
+    ('vo_a.mp3', 4.24, 5.68, 4.3, VO, 'Nobody else looked up.', False),
+    ('theo.mp3', 0.16, 3.04, 6.0, 1.3, "Eli. You're being weird again.", True),
+    ('vo_a.mp3', 5.92, 11.12, 9.2, VO, "I'm not supposed to have a phone on the bus. Mom gave it to me anyway. For emergencies.", False),
+    ('vo_w.mp3', 0.14, 2.36, 15.0, 1.8, None, False),
+    ('vo_a.mp3', 11.24, 12.8, 18.0, VO, 'Who knows my seat number?', False),
+    ('vo_w.mp3', 2.71, 4.96, 21.0, 1.8, 'Nina. Nina! Look at the driver.', False),
+    ('vo_a.mp3', 12.92, 15.2, 24.5, VO, "She couldn't hear me. Nobody could.", False),
+    ('vo_w.mp3', 5.26, 7.6, 31.0, 1.8, None, False),
+    ('vo_a.mp3', 15.32, 19.76, 34.5, VO, "Whose name? Mr. Price's? I opened my mouth... and closed it.", False),
+    ('marcus_raw.mp3', 0.0, 1.6, 41.37, 1.6, 'Sit down, Marcus.', True),
+    ('vo_a.mp3', 19.84, 22.64, 46.3, VO, 'He knew Marcus. He knows all our names.', False),
+    ('vo_a.mp3', 22.72, 28.32, 51.0, VO, "Every day we turn left at the gas station. Today we didn't turn. School was the other way.", False),
+    ('vo_w.mp3', 8.04, 10.52, 61.0, 1.8, None, False),
+    ('drv2.mp3', 0.16, 4.16, 64.3, 1.6, 'Eleven... twelve... thirteen...', True),
+    ('jenna.mp3', 0.4, 3.76, 68.6, 1.4, 'Mister? This is my stop. I live right there.', True),
+    ('drv2.mp3', 4.45, 6.64, 72.4, 1.6, 'Not today, Jenna. Sit down.', True),
+    ('vo_w.mp3', 10.72, 12.76, 77.0, 1.8, None, False),
+    ('vo_b.mp3', 0.16, 2.12, 81.0, VO, 'The bump. Now.', False),
+    ('vo_b.mp3', 2.56, 7.56, 87.3, VO, 'Nobody screamed. Nobody followed me. The bus just... kept going.', False),
+    ('vo_w.mp3', 13.02, 15.44, 95.0, 1.8, None, False),
+    ('vo_b.mp3', 7.87, 11.84, 99.5, VO, 'The first house was dark. Empty. I kept walking.', False),
+    ('vo_b.mp3', 11.92, 14.4, 110.5, VO, 'Three dots. Then nothing.', False),
+    ('vo_b.mp3', 14.48, 16.48, 116.5, VO, 'There. A light in the window.', False),
+    ('vo_b.mp3', 16.54, 20.32, 124.0, VO, 'The bus was waiting. Doors open. Nobody got off.', False),
+    ('vo_b.mp3', 20.56, 21.76, 131.5, VO, 'Somebody was home.', False),
+    ('eli_raw.mp3', 1.55, 3.05, 151.0, 1.5, 'Eli?', True),
+    ('vo_b.mp3', 21.88, 25.2, 153.0, VO, 'I never told anyone my name. Not even the texts.', False),
+    ('vo_w.mp3', 15.9, 17.52, 161.0, 1.8, None, False),
+    ('woman2.mp3', 0.08, 2.8, 163.0, 1.5, 'Come in, sweetheart. You must be freezing.', True),
+    ('woman2.mp3', 3.12, 4.56, 166.0, 1.5, "We've been waiting for you.", True),
+    ('vo_b.mp3', 25.44, 27.6, 168.6, VO, 'So... what would you do?', False),
 ]
+CAPS = [(t, t + (e - s) + 0.4, txt, who) for f, s, e, t, v, txt, who in LINES if txt]
+CAPS = [(a, min(b, CAPS[i + 1][0]) if i + 1 < len(CAPS) else b, x, w) for i, (a, b, x, w) in enumerate(CAPS)]
 SOUNDS = [  # (soubor, začátek s, hlasitost, ořez začátku s)
-    ('marcus_raw.mp3', 41.5 - 0.13, 1.6, 0.0),
-    ('eli_raw.mp3', 151.0, 1.5, 1.55),  # před slovem je krátký nádech, ořez,
     ('brakes_door.mp3', 62.8, 0.8, 0.0),
     ('brakes_door.mp3', 70.2, 0.6, 2.0),
     ('steps.mp3', 98.0, 0.7, 0.0),
@@ -71,9 +93,10 @@ def caption(im, t):
     d = ImageDraw.Draw(im)
     for a, b, txt, spoken in CAPS:
         if a <= t < b:
-            f = font(74)
-            for i, ln in enumerate(wrap(txt, f, 900, d)):
-                outlined(d, (W // 2, int(H * 0.64) + i * 92), ln, f, PINK if spoken else (255, 255, 255))
+            f = font(64)
+            y0 = int(H * 0.86) if t >= 168 else int(H * 0.64)
+            for i, ln in enumerate(wrap(txt, f, 920, d)):
+                outlined(d, (W // 2, y0 + i * 80), ln, f, PINK if spoken else (255, 255, 255))
     if t < 4.0:  # hook
         f = font(84)
         outlined(d, (W // 2, 300), "Mr. Price's jacket.", f, (255, 255, 255))
@@ -165,21 +188,26 @@ def audio(path):
         nonlocal n
         fp = os.path.join(SFX, f)
         if not os.path.exists(fp):
-            print('chybí zvuk', f); return
+            print('chybí zvuk', f); return None
         ins.extend((['-stream_loop', '-1'] if loop else []) + ['-i', fp])
         chain = f'[{n}:a]atrim=start={trim}' + (f':duration={dur}' if dur else '') + ',asetpts=PTS-STARTPTS'
         flt.append(f'{chain},volume={vol},adelay={int(start * 1000)}:all=1[a{n}]')
         n += 1
-    # podkres: autobus 0–86 s (ticho 1 s před každým pravidlem v autobuse), ptáci od 87 s
-    add('bus.mp3', 0, 0.55, 0, loop=True, dur=86.0)
-    add('birds.mp3', 87.0, 0.6, 0, loop=True, dur=DUR - 87.0)
-    for s in SOUNDS:
-        add(*s)
-    if not n:
+        return n - 1
+    # podkres: autobus 0–86 s, ptáci od 87 s; pod hlasy ztlumený
+    bg = [add('bus.mp3', 0, 0.55, 0, loop=True, dur=86.0), add('birds.mp3', 87.0, 0.6, 0, loop=True, dur=DUR - 87.0)]
+    bg += [add(*x) for x in SOUNDS]
+    bg = [k for k in bg if k is not None]
+    vo = [add(f, t, v, s0, dur=e - s0 + 0.12) for f, s0, e, t, v, *_ in LINES]
+    vo = [k for k in vo if k is not None]
+    if not bg and not vo:
         return None
-    duck = ','.join(f"volume=enable='between(t,{t - 1.0},{t})':volume=0.15" for t, *_ in RULES)
-    duck += ",volume=enable='between(t,135.8,140.0)':volume=0.2"  # 2 s ticho po zazvonění
-    flt.append(''.join(f'[a{k}]' for k in range(n)) + f'amix=inputs={n}:normalize=0,{duck},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[out]')
+    duck = [f"volume=enable='between(t,{t - 1.0},{t})':volume=0.15" for t, *_ in RULES]
+    duck += ["volume=enable='between(t,135.8,140.0)':volume=0.2"]
+    duck += [f"volume=enable='between(t,{t - 0.1:.2f},{t + e - s0 + 0.2:.2f})':volume=0.45" for f, s0, e, t, *_ in LINES]
+    flt.append(''.join(f'[a{k}]' for k in bg) + f'amix=inputs={len(bg)}:normalize=0,' + ','.join(duck) + '[bg]')
+    flt.append(''.join(f'[a{k}]' for k in vo) + f'amix=inputs={len(vo)}:normalize=0[vo]')
+    flt.append('[bg][vo]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[out]')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(flt),
                     '-map', '[out]', '-t', str(DUR), '-ac', '2', '-ar', '44100', path], check=True)
     return path
