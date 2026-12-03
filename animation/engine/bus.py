@@ -51,25 +51,33 @@ def _landscape(t, side):
     """Ubíhající krajina. t v sekundách. Vrací plochy daleko za oknem."""
     f = []
     sx = -1 if side == 'L' else 1
-    xw = sx * 6.4
+    xw = sx * 5.0
     # obloha + pole jako daleké pásy
     f.append(quad((xw, -2, -4), (xw, -2, 26), (xw, 7.5, 26), (xw, 7.5, -4),
                   P['sky'], shade=False, fog=False))
     f.append(quad((xw * 0.98, -2, -4), (xw * 0.98, -2, 26), (xw * 0.98, 1.05, 26),
                   (xw * 0.98, 1.05, -4), P['field'], shade=False, fog=False))
+    # sloupky plotu u krajnice — drží oko v oknech i mezi stromy
+    for i in range(22):
+        zz = (i * 1.6 - (7.4 * t) % 1.6) - 4.0
+        f += box(sx * 3.4, 1.35, zz, 0.10, 1.10, 0.10, '#6b6052',
+                 shade=False, fog=False)
+    f.append(quad((sx * 3.38, 1.58, -4), (sx * 3.38, 1.58, 26),
+                  (sx * 3.38, 1.66, 26), (sx * 3.38, 1.66, -4),
+                  '#6b6052', shade=False, fog=False))
     # stromy a sloupy, které ubíhají
     speed = 7.4
     span = 30.0
     rnd = random.Random(11 if side == 'L' else 23)
-    items = [(rnd.uniform(0, span), rnd.uniform(2.6, 5.0), rnd.uniform(3.2, 5.4),
-              rnd.random() < 0.45) for _ in range(14)]
+    items = [(rnd.uniform(0, span), rnd.uniform(2.4, 4.6), rnd.uniform(1.95, 3.30),
+              rnd.random() < 0.45) for _ in range(26)]
     for base, hgt, dist, bare in items:
         z = (base - speed * t) % span - 5.0
         x = sx * dist
         col = P['tree_bare'] if bare else P['tree']
-        f += box(x, 0.9 + hgt / 2, z, 0.16, hgt, 0.16, col, shade=False, fog=False)
+        f += box(x, 0.9 + hgt / 2, z, 0.20, hgt, 0.20, col, shade=False, fog=False)
         if not bare:
-            f += box(x, 0.9 + hgt, z, 1.0, 1.25, 1.0, col, shade=False, fog=False)
+            f += box(x, 0.9 + hgt, z, 1.15, 1.40, 1.15, col, shade=False, fog=False)
     return f
 
 
@@ -134,16 +142,27 @@ def seat(zc, side, color=None, tint=1.0):
 
 # -------------------------------------------------------------- celý set
 
-def build(t=0.0, with_landscape=True, rows=None):
-    """Statický set + ubíhající okolí v čase t."""
-    f = []
-    zf, zb = -0.6, 12.6
+_STATIC_CACHE = {}
 
-    # ---- krajina a výhled (nejdál -> kreslí se první)
+
+def build(t=0.0, with_landscape=True, rows=None):
+    """Statický set (cachovaný) + ubíhající okolí v čase t."""
+    key = (with_landscape, tuple(rows) if rows else None)
+    if key not in _STATIC_CACHE:
+        _STATIC_CACHE[key] = _build_static(rows)
+    f = []
     if with_landscape:
         f += windshield_view(t)
         f += _landscape(t, 'L')
         f += _landscape(t, 'R')
+    f += _STATIC_CACHE[key]
+    f += _dynamic(t, rows if rows is not None else ROWS)
+    return f
+
+
+def _build_static(rows=None):
+    f = []
+    zf, zb = -0.6, 12.6
 
     # ---- podlaha
     f.append(quad((-WALL, 0, zf), (WALL, 0, zf), (WALL, 0, zb), (-WALL, 0, zb),
@@ -179,7 +198,7 @@ def build(t=0.0, with_landscape=True, rows=None):
         # sloupky mezi okny
         for i in range(13):
             z = zf + 0.2 + i * 1.02
-            f.append(quad((x, 1.00, z), (x, 1.62, z), (x, 1.62, z + 0.10), (x, 1.00, z + 0.10),
+            f.append(quad((x, 1.00, z), (x, 1.62, z), (x, 1.62, z + 0.055), (x, 1.00, z + 0.055),
                           P['wall'], normal=n))
         # tabulka skla (jemný lesk)
         f.append(quad((x * 0.995, 1.00, zf), (x * 0.995, 1.62, zf),
@@ -196,16 +215,28 @@ def build(t=0.0, with_landscape=True, rows=None):
         f += seat(z, -1)
         f += seat(z, +1)
 
-    # ---- přední část: palubka, čelní sklo, řidič
-    f += _front(t)
+    # ---- přední část: palubka, čelní sklo
+    f += _front(0.0)
     # ---- zadní dveře
     f += _rear_door()
-    # ---- rekvizity a detaily
-    f += details(t, use)
+    # ---- statické rekvizity
+    f += details_static(use)
     return f
 
 
-def details(t, rows_used):
+def _dynamic(t, rows_used):
+    """Jen to, co se v čase hýbe."""
+    f = []
+    for i, z in enumerate((3.2, 5.1, 7.0, 8.9)):
+        for sx in (-1, 1):
+            sw = math.sin(t * 1.7 + i * 1.1 + (0 if sx < 0 else 0.6)) * 0.035
+            x = sx * 0.46 + sw
+            f += box(x, 1.74, z, 0.016, 0.18, 0.012, '#4e5256')
+            f += box(x, 1.63, z, 0.075, 0.035, 0.016, '#5d6165')
+    return f
+
+
+def details_static(rows_used):
     """Detaily, bez kterých to vypadá jako prázdná krabice."""
     f = []
     # stropní poklop
@@ -232,13 +263,6 @@ def details(t, rows_used):
                 f.append(quad((x * 0.998, yy, z + 0.08), (x * 0.998, yy + 0.02, z + 0.08),
                               (x * 0.998, yy + 0.02, z + 1.22), (x * 0.998, yy, z + 1.22),
                               '#8f8b80', normal=(-sx, 0, 0), outline=False))
-    # visící poutka na madlech
-    for i, z in enumerate((3.2, 5.1, 7.0, 8.9)):
-        for sx in (-1, 1):
-            sw = math.sin(t * 1.7 + i * 1.1 + (0 if sx < 0 else 0.6)) * 0.035
-            x = sx * 0.46 + sw
-            f += box(x, 1.74, z, 0.016, 0.18, 0.012, '#4e5256')
-            f += box(x, 1.63, z, 0.075, 0.035, 0.016, '#5d6165')
     # batohy na sedácích
     packs = [(-1, rows_used[2], '#7b3f35'), (1, rows_used[4], '#2f4a63'),
              (-1, rows_used[6], '#5c5230'), (1, rows_used[8], '#44364f')]

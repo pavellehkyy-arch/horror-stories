@@ -41,7 +41,7 @@ class Face:
 def person(r, cam, pos, *, skin='#8a5a3b', hair='#1d1512', hair_style='short',
            shirt='#b5352f', pants='#23242a', shoes='#efe9df', number=None,
            height=1.70, look=(0.0, 0.0), face=Face.CALM, mouth='small',
-           pose='stand', hood=False, jacket=None, t=0.0, breathe=True,
+           pose='stand', hood=False, jacket=None, t=0.0, breathe=True, back=False,
            arm_l=None, arm_r=None, flip=False):
     """Jedna postava.
 
@@ -252,6 +252,9 @@ def person(r, cam, pos, *, skin='#8a5a3b', hair='#1d1512', hair_style='short',
           head_r * 0.15, head_r * 0.24, skin, sw=max(1.0, head_r * 0.12))
 
     # ---------------------------------------------------------- vlasy
+    if back and not hood:
+        E(x, head_cy - head_h * 0.02, head_r * 1.04, head_h * 0.50, hair,
+          sw=max(1.0, head_r * 0.12))
     if hood:
         P('M%s,%s Q%s,%s %s,%s Q%s,%s %s,%s Q%s,%s %s,%s Z'
           % (_f(x - head_r * 1.22), _f(chin_y - head_h * 0.02),
@@ -290,6 +293,10 @@ def person(r, cam, pos, *, skin='#8a5a3b', hair='#1d1512', hair_style='short',
               % (_f(x - head_r * 1.10), _f(head_cy - head_h * 0.22),
                  _f(head_r * 2.20), _f(head_h * 0.24), _f(head_h * 0.08),
                  _light(hair, 0.10), INK, _f(ink_w)))
+
+    if back:
+        g.append('</g>')
+        return ''.join(g)
 
     # ---------------------------------------------------------- obličej
     fw = max(0.9, head_r * 0.105)          # tloušťka linky v obličeji
