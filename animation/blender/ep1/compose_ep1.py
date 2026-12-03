@@ -164,6 +164,101 @@ def choice(im, t):
     d.text((120, y), 'MOST LIKED COMMENT DECIDES.', font=font(40), fill=(200, 200, 200)); y += 110
     d.text((120, y), 'SEAT 14 — PART 1', font=font(36), fill=SIGNAL)
 
+# Střih: ponechané úseky zdrojového času (s). Repliky ani zvuky v nich se nepřeřezávají.
+KEEP = [(0, 19.9), (20.3, 27.2), (30.3, 39.2), (40.6, 44.2), (46.0, 49.3), (50.5, 57.0), (60.3, 75.0),
+        (76.3, 79.3), (80.0, 85.0), (86.0, 92.6), (94.3, 97.6), (98.5, 103.8), (105.2, 108.4), (110.0, 113.2),
+        (115.8, 119.0), (123.5, 128.0), (130.8, 133.0), (134.9, 137.2), (140.0, 143.5), (150.5, 156.6),
+        (160.3, 167.8), (168.0, 176.0)]
+
+def src_frames():
+    out = []
+    for a, b in KEEP:
+        out += list(range(int(round(a * FPS)), int(round(b * FPS))))
+    return out
+
+def m(t):
+    """Zdrojový čas → čas ve střihu; čas ve vystřiženém úseku → začátek dalšího úseku. Vrací (čas, ořez navíc)."""
+    acc = 0.0
+    for a, b in KEEP:
+        if t < a:
+            return acc, a - t
+        if t <= b:
+            return acc + t - a, 0.0
+        acc += b - a
+    return acc, 0.0
+
+def out_len():
+    return sum(b - a for a, b in KEEP)
+
+# ---- displej telefonu ve scéně (rohy z ep1.py --corners)
+import json
+CORN = {}
+_cp = os.path.join(HERE, 'phone_corners.json')
+if os.path.exists(_cp):
+    CORN = {int(k): v for k, v in json.load(open(_cp)).items()}
+SW, SH = 360, 720
+
+def screen_img(t):
+    im = Image.new('RGB', (SW, SH), (14, 16, 20))
+    d = ImageDraw.Draw(im)
+    past = [r for r in RULES if r[0] <= t]
+    clock = past[-1][1] if past else '07:11'
+    if 105.4 <= t < 113.5:  # chat
+        d.text((SW // 2, 40), 'UNKNOWN NUMBER', font=font(22), fill=SIGNAL, anchor='mm')
+        if t >= 106.8:
+            d.rounded_rectangle((120, 90, SW - 20, 150), 22, fill=(61, 125, 212))
+            d.text((140, 104), 'who is this?', font=font(26), fill=(255, 255, 255))
+            if 107.6 <= t < 110.2:
+                d.rounded_rectangle((20, 170, 130, 225), 22, fill=(58, 62, 67))
+                for i in range(3):
+                    c = (235, 235, 235) if int((t * 3) % 3) == i else (140, 140, 140)
+                    d.ellipse((40 + i * 28, 188, 58 + i * 28, 206), fill=c)
+            if t >= 110.2:
+                d.text((SW - 20, 162), 'Read 07:26', font=font(18), fill=(150, 150, 150), anchor='ra')
+        return im
+    d.text((SW // 2, 95), clock, font=font(86), fill=(235, 238, 242), anchor='mm')
+    d.text((SW // 2, 160), 'Tuesday', font=font(24), fill=(170, 175, 182), anchor='mm')
+    y = 215
+    for t0, clk, txt, dur in reversed(past[-3:]):  # nejnovější nahoře
+        new = t - t0 < dur
+        e = min(1.0, (t - t0) / 0.25)
+        f = font(23)
+        lines = wrap(txt, f, SW - 70, d)
+        h = 58 + 28 * len(lines)
+        x0 = int((1 - e) * SW) if new else 0
+        d.rounded_rectangle((14 + x0, y, SW - 14 + x0, y + h), 20, fill=(50, 54, 60) if new else (32, 35, 40))
+        d.text((32 + x0, y + 14), 'UNKNOWN NUMBER · ' + clk, font=font(16), fill=SIGNAL)
+        for i, ln in enumerate(lines):
+            d.text((32 + x0, y + 40 + 28 * i), ln, font=f, fill=(255, 255, 255) if new else (190, 192, 196))
+        y += h + 12
+    return im
+
+def persp(src_pts, dst_pts):
+    A, bb = [], []
+    for (x, y), (u, v) in zip(dst_pts, src_pts):
+        A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        bb += [u, v]
+    return np.linalg.solve(np.array(A, float), np.array(bb, float))
+
+def phone_screen(base, i, t):
+    q = CORN.get(i)
+    if not q:
+        return base
+    pts = [(x * W, y * H) for x, y in q]  # pořadí BL, BR, TR, TL
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    x0, y0, x1, y1 = int(min(xs)) - 2, int(min(ys)) - 2, int(max(xs)) + 3, int(max(ys)) + 3
+    sub = [(x - x0, y - y0) for x, y in pts]
+    co = persp([(0, SH), (SW, SH), (SW, 0), (0, 0)], sub)
+    warped = screen_img(t).transform((x1 - x0, y1 - y0), Image.PERSPECTIVE, tuple(co), Image.BICUBIC)
+    poly = Image.new('L', warped.size, 0)
+    ImageDraw.Draw(poly).polygon(sub, fill=255)
+    reg = np.asarray(base.crop((x0, y0, x1, y1))).astype(np.int16)
+    scr = np.array((183, 197, 205), np.int16)  # barva prázdného displeje v renderu
+    near = (np.abs(reg - scr).sum(-1) < 90) | (reg.sum(-1) > 480)  # ruce a rámeček zůstanou nahoře
+    mask = np.asarray(poly) * near
+    base.paste(warped, (x0, y0), Image.fromarray(mask.astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)))
+    return base
+
 VIG = None
 def vignette():
     global VIG
@@ -176,51 +271,97 @@ def vignette():
 def frame(i):
     t = i / FPS
     p = os.path.join(FR, f'f{i:04d}.png')
-    base = Image.open(p).convert('RGB').resize((W, H), Image.LANCZOS)
+    base = phone_screen(Image.open(p).convert('RGB').resize((W, H), Image.LANCZOS), i, t)
     a = (np.asarray(base).astype(np.float32) * vignette()).clip(0, 255).astype(np.uint8)
     im = Image.fromarray(a).convert('RGBA')
     caption(im, t); notif(im, t); chat(im, t); choice(im, t)
     return im.convert('RGB')
 
+# ---- čisté hranice replik: střih v tichu mezi slovy (časy slov z ElevenLabs jsou jen přibližné)
+_PCM = {}
+def pcm(f):
+    if f not in _PCM:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(SFX, f), '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'],
+                             capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32)
+        r = np.sqrt(np.convolve(x * x, np.ones(160) / 160, 'same'))[::160]  # RMS po 10 ms
+        _PCM[f] = (r, r.max())
+    return _PCM[f]
+
+def clean_cut(f, s0, e):
+    r, mx = pcm(f)
+    quiet = r < 0.015 * mx
+    run = 6  # ticho aspoň 60 ms
+    j = int(s0 * 100)
+    while j > 0 and not quiet[max(0, j - run):j].all():  # zpět ze začátku slova k tichu
+        j -= 1
+        if j < s0 * 100 - 40:
+            j = int(s0 * 100) - 3; break
+    a = max(0, j - 2)
+    j = int(e * 100) - 5
+    while j < len(r) - run and not quiet[j:j + run].all():  # dopředu z konce slova k tichu
+        j += 1
+        if j > e * 100 + 40:
+            j = int(e * 100) + 5; break
+    b = min(len(r), j + 3)
+    return a / 100, b / 100
+
 def audio(path):
     ins, flt, n = [], [], 0
-    def add(f, start, vol, trim=0.0, loop=False, dur=None):
+    def add(f, start, vol, trim=0.0, loop=False, dur=None, fade=False):
         nonlocal n
         fp = os.path.join(SFX, f)
         if not os.path.exists(fp):
             print('chybí zvuk', f); return None
+        start, extra = m(start)
+        trim += extra
+        if dur:
+            dur -= extra
+            if dur <= 0:
+                return None
         ins.extend((['-stream_loop', '-1'] if loop else []) + ['-i', fp])
-        chain = f'[{n}:a]atrim=start={trim}' + (f':duration={dur}' if dur else '') + ',asetpts=PTS-STARTPTS'
+        chain = f'[{n}:a]atrim=start={trim:.3f}' + (f':duration={dur:.3f}' if dur else '') + ',asetpts=PTS-STARTPTS'
+        if fade and dur:
+            chain += f',afade=t=in:d=0.02,afade=t=out:st={max(0, dur - 0.04):.3f}:d=0.04'
         flt.append(f'{chain},volume={vol},adelay={int(start * 1000)}:all=1[a{n}]')
         n += 1
         return n - 1
-    # podkres: autobus 0–86 s, ptáci od 87 s; pod hlasy ztlumený
-    bg = [add('bus.mp3', 0, 0.55, 0, loop=True, dur=86.0), add('birds.mp3', 87.0, 0.6, 0, loop=True, dur=DUR - 87.0)]
+    bus_end = m(86.0)[0]
+    bg = [add('bus.mp3', 0, 0.55, 0, loop=True, dur=86.0)]
+    ins_b = len(ins)
+    bg += [add('birds.mp3', 87.0, 0.6, 0, loop=True, dur=DUR - 87.0)]
     bg += [add(*x) for x in SOUNDS]
     bg = [k for k in bg if k is not None]
-    vo = [add(f, t, v, s0, dur=e - s0 + 0.12) for f, s0, e, t, v, *_ in LINES]
+    vo = []
+    for f, s0, e, t, v, *_ in LINES:
+        a, b = clean_cut(f, s0, e)
+        vo.append(add(f, t - (s0 - a), v, a, dur=b - a, fade=True))
     vo = [k for k in vo if k is not None]
-    if not bg and not vo:
-        return None
-    duck = [f"volume=enable='between(t,{t - 1.0},{t})':volume=0.15" for t, *_ in RULES]
-    duck += ["volume=enable='between(t,135.8,140.0)':volume=0.2"]
-    duck += [f"volume=enable='between(t,{t - 0.1:.2f},{t + e - s0 + 0.2:.2f})':volume=0.45" for f, s0, e, t, *_ in LINES]
+    duck = [f"volume=enable='between(t,{m(t)[0] - 0.5:.2f},{m(t)[0]:.2f})':volume=0.15" for t, *_ in RULES]
+    duck += [f"volume=enable='between(t,{m(136.0)[0]:.2f},{m(137.2)[0]:.2f})':volume=0.2"]
+    duck += [f"volume=enable='between(t,{m(t)[0] - 0.1:.2f},{m(t)[0] + e - s0 + 0.2:.2f})':volume=0.45" for f, s0, e, t, *_ in LINES]
     flt.append(''.join(f'[a{k}]' for k in bg) + f'amix=inputs={len(bg)}:normalize=0,' + ','.join(duck) + '[bg]')
     flt.append(''.join(f'[a{k}]' for k in vo) + f'amix=inputs={len(vo)}:normalize=0[vo]')
     flt.append('[bg][vo]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[out]')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *ins, '-filter_complex', ';'.join(flt),
-                    '-map', '[out]', '-t', str(DUR), '-ac', '2', '-ar', '44100', path], check=True)
+                    '-map', '[out]', '-t', f'{out_len():.3f}', '-ac', '2', '-ar', '44100', path], check=True)
     return path
 
+def check():
+    """Varuje, když střih přeřízne repliku."""
+    for f, s0, e, t, v, txt, _ in LINES:
+        if not any(a <= t and t + e - s0 <= b + 0.05 for a, b in KEEP):
+            print('!! replika přes střih:', t, txt or f)
+
 def main():
-    n = DUR * FPS
+    check()
     au = audio(os.path.join(HERE, 'mix.wav'))
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-']
     if au:
         cmd += ['-i', au, '-c:a', 'aac', '-b:a', '192k']
     cmd += ['-vf', 'fps=30', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-shortest', OUT]
     pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for i in range(n):
+    for i in src_frames():
         pr.stdin.write(frame(i).tobytes())
     pr.stdin.close()
     pr.wait()

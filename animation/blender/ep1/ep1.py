@@ -515,8 +515,39 @@ def main():
             for k in range(1, n):
                 shutil.copyfile(os.path.join(OUT, f'f{f0:04d}.png'), os.path.join(OUT, f'f{f0 + k:04d}.png'))
 
+def corners():
+    """Bez renderu: rohy displeje telefonu v obraze pro každý snímek → phone_corners.json (compose na ně kreslí zprávy)."""
+    import json
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = build()
+    S['standing'] = extra_near(4, 1)
+    S['girl'] = extra_near(7, 1)
+    sc.frame_set(60)
+    for coll_ in (bpy.data.objects, bpy.data.cameras, bpy.data.materials, bpy.data.lights):
+        for o in coll_:
+            o.animation_data_clear()
+    scr, out = bpy.data.objects['ph_screen'], {}
+    top = sorted((Vector(v) for v in scr.bound_box), key=lambda v: -v.z)[:4]
+    for i, (t0, dur, fn, still) in enumerate(SHOTS, 1):
+        if fn is None:
+            continue
+        for k in range(int(dur * FPS)):
+            tl = k / FPS
+            fn(t0 + tl, tl)
+            if B.COLL['phone'].hide_render:
+                continue
+            bpy.context.view_layer.update()
+            pts = [world_to_camera_view(sc, sc.camera, scr.matrix_world @ v) for v in top]
+            c = sum((p.xy for p in pts), Vector((0, 0))) / 4
+            pts.sort(key=lambda p: math.atan2(p.y - c.y, p.x - c.x))  # proti směru hodin
+            out[int(t0 * FPS) + k] = [(round(p.x, 4), round(1 - p.y, 4)) for p in pts]
+    json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'phone_corners.json'), 'w'))
+    print('corners', len(out))
+
 if __name__ == '__main__':
-    if '--debug' in B.argv:
+    if '--corners' in B.argv:
+        corners()
+    elif '--debug' in B.argv:
         build(); s_rule1(18, 4.5); bpy.context.view_layer.update(); cd = bpy.context.scene.camera.data; print('CAM', cd.lens, cd.sensor_fit, cd.sensor_height, cd.angle, bpy.context.scene.camera.scale[:], bpy.context.scene.camera.parent)
         c = bpy.context.scene.camera
         for n in ('phone_rig', 'ph_body', 'hood_rim'):
