@@ -46,6 +46,29 @@ Referenční video, které drželo pozornost nejlépe: 159 s, 5 pravidel, zvrat 
             Karta / rekvizita. Dvě možnosti. "PART 2 — YOU DECIDE."
 ```
 
+## Šablona 180 s — tři dějství se změnou prostředí
+
+Delší stopáž neunese víc scén na stejném místě. Unese ji **změna prostředí v polovině**.
+
+```
+I.   0:00–0:50   PŮVODNÍ MÍSTO
+     hook, re-hook, pravidla ①②, hrozba se projeví
+
+II.  0:50–1:30   PRAVIDLA PŘITVRDÍ → ÚNIK
+     pravidla ③④, falešná úleva, akce, postava se dostane ven
+
+III. 1:30–3:00   NOVÉ PROSTŘEDÍ
+     pravidlo ⑤ (trasa), nová hrozba, obrat, pravidlo ⑥, volba
+```
+
+Pravidla pro třetí dějství:
+- **Musí mít vlastní hrozbu**, ne jen dobíhání té první. Jinak je to dlouhý epilog.
+- Původní hrozba se smí **jednou připomenout** (1:55–2:10) a tím zvednout sázku.
+- **Zvukový kontrast** nese půlku práce: hlučné prostředí → ticho, nebo naopak.
+- Poslední pravidlo přijde až **po obratu** a celé předchozí dění přepíše.
+
+Kadence na 180 s: zvrat každých ~14 s, tedy 12 zvratů. Pod 10 zvratů se třetí minuta láme.
+
 ## Zkrácená šablona 75–90 s
 Vyhoď RULE 4 a ZVRAT C. Zachovej: hook, re-hook, R1, zvrat, R2, zvrat, R3, obrat, R5, volba. Čtyři pravidla, šest zvratů.
 

@@ -38,6 +38,19 @@ Nepravidelný odstup je lepší než pravidelný: zkrácení odstupu (10:20 → 
 - Používej **velká písmena jen na jedno slovo** v klíčovém pravidle („Do **NOT** give him your phone").
 - Žádné vysvětlení v notifikaci. Vysvětlení = zabité napětí.
 
+## Test optimality — nejdůležitější kontrola formátu
+
+**Pravidla musí být optimální pro skrytý cíl toho, kdo je píše.**
+
+Vezmi hotovou sadu pravidel a zapomeň na hlavní postavu. Zeptej se: *kdyby odesílatel chtěl dosáhnout svého cíle, napsal by přesně tahle pravidla?*
+
+- Ano → příběh drží. Divák po obratu pozná, že všechno dávalo smysl.
+- Ne → pravidla existují jen pro diváka. Ten to cítí jako „fajn taktika, slabý příběh", i když neumí ukázat prstem.
+
+Užitečná pomůcka: vyrob si tabulku, kde každé pravidlo má sloupec **„komu to doopravdy posloužilo"**. Když některý řádek zůstane prázdný, to pravidlo je dekorace.
+
+Nejčastější selhání: odesílatel má moc, kterou pravidla nepotřebuje. Když řidič ovládá dveře, nemusí nikomu psát, aby někoho vyvedl ven. Buď mu tu moc vezmi, nebo změň jeho cíl.
+
 ## Zdroj pravidel — skrytá pravda
 
 Rozhodni hned a nikdy to divákovi neřekni přímo. Možnosti:
