@@ -22,3 +22,19 @@ Pro vzhled referenčních videí. Dva sety na celou sérii:
 - **B** — ranní cesta + veranda
 
 Prompt pro Claude Code na první 4 sekundy: [`PROMPT-claude-code-4s.md`](PROMPT-claude-code-4s.md)
+
+## 3. Náhled 4 s – Blender přímo z Claude Code (`blender/preview_4s/`)
+
+Ověření, jestli jde 3D vyrábět rovnou přes Clauda bez ruční práce. Celá scéna je kód (`build_scene.py`), Blender běží jako Python modul `bpy` v cloudu.
+
+```bash
+pip install bpy==5.2.5          # Python 3.13; nebo Blender 5.x: blender -b -P build_scene.py -- ...
+cd blender/preview_4s
+BPY=python3 ./render.sh         # snímky (Cycles CPU) → titulky + vinětace + zvuk → preview_4s.mp4
+```
+
+- `build_scene.py --frames 20,60 --scale 40` = rychlé kontrolní snímky; `--save` uloží `scene.blend`.
+- Kolekce: `bus_interior`, `outside`, `characters`, `extras`, `props`, `camera_rig`, `lighting`.
+- Titulky jsou samostatná vrstva s alfou (`titles/`), mění se v `compose.py` bez nového renderu scény.
+- Záběry: A 0–1,3 s celek z uličky dozadu (Eli, Nina, Theo, nouzové dveře) · B 1,3–2,9 s Eliho pohled uličkou, přísun na záda řidiče → PRICE · C 2,9–4,0 s detail Eli, přimhouří oči.
+- Render: 4 jádra CPU, 67 % rozlišení, 12 vzorků + odšumění ≈ 35 s na snímek (~70 min za 4 s). S GPU nebo v EEVEE na Macu by to byly minuty.
