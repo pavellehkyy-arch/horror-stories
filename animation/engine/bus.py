@@ -15,7 +15,7 @@ from .core import Face, quad, box, cyl
 
 # -------------------------------------------------------------- paleta
 P = {
-    'seat':        '#33503c',
+    'seat':        '#31543c',
     'seat_lo':     '#243a2c',
     'seat_hi':     '#436349',
     'wall':        '#c7c3b6',
@@ -24,11 +24,11 @@ P = {
     'floor':       '#4a4842',
     'floor_strip': '#5c5a52',
     'trim':        '#2b2b29',
-    'yellow':      '#d8a32a',
+    'yellow':      '#e0a81f',
     'glass':       '#b9c4c6',
     'sky':         '#b4bcbe',
     'fog':         '#aab3b6',
-    'field':       '#6f7a63',
+    'field':       '#6d7d5c',
     'road':        '#56564f',
     'tree':        '#3f4a3c',
     'tree_bare':   '#5a5146',
@@ -36,7 +36,7 @@ P = {
     'rubber':      '#38382f',
     'fleece':      '#2e3f3a',
     'thread':      '#e9e2d2',
-    'red':         '#8e3b2f',
+    'red':         '#a33528',
 }
 
 ROWS = [1.95 + i * 0.84 for i in range(12)]     # z pozice řad sedaček
@@ -200,7 +200,61 @@ def build(t=0.0, with_landscape=True, rows=None):
     f += _front(t)
     # ---- zadní dveře
     f += _rear_door()
+    # ---- rekvizity a detaily
+    f += details(t, use)
     return f
+
+
+def details(t, rows_used):
+    """Detaily, bez kterých to vypadá jako prázdná krabice."""
+    f = []
+    # stropní poklop
+    f += box(0.0, CEIL - 0.02, 4.6, 0.52, 0.04, 0.52, '#c3c0b6', top='#b4b1a7')
+    # reproduktor
+    f += cyl(0.0, CEIL - 0.03, 2.3, 0.09, 0.03, '#6f6d66', seg=10)
+    # cedule nad čelem — číslo linky
+    f.append(quad((-0.46, 1.86, 0.62), (0.46, 1.86, 0.62), (0.46, 1.99, 0.62),
+                  (-0.46, 1.99, 0.62), '#2b2b29', normal=(0, 0, 1)))
+    f.append(quad((-0.40, 1.89, 0.615), (0.40, 1.89, 0.615), (0.40, 1.96, 0.615),
+                  (-0.40, 1.96, 0.615), P['yellow'], normal=(0, 0, 1), shade=False))
+    # cedule EMERGENCY EXIT nad zadními dveřmi
+    f.append(quad((-0.40, 1.78, 12.5), (0.40, 1.78, 12.5), (0.40, 1.90, 12.5),
+                  (-0.40, 1.90, 12.5), P['red'], normal=(0, 0, -1), shade=False))
+    # topení / kryty podél stěn
+    for sx in (-1, 1):
+        x = sx * (WALL - 0.02)
+        for i in range(6):
+            z = 1.6 + i * 1.9
+            f.append(quad((x, 0.22, z), (x, 0.60, z), (x, 0.60, z + 1.3), (x, 0.22, z + 1.3),
+                          '#b9b5a9', normal=(-sx, 0, 0)))
+            for j in range(5):
+                yy = 0.28 + j * 0.07
+                f.append(quad((x * 0.998, yy, z + 0.08), (x * 0.998, yy + 0.02, z + 0.08),
+                              (x * 0.998, yy + 0.02, z + 1.22), (x * 0.998, yy, z + 1.22),
+                              '#8f8b80', normal=(-sx, 0, 0), outline=False))
+    # visící poutka na madlech
+    for i, z in enumerate((3.2, 5.1, 7.0, 8.9)):
+        for sx in (-1, 1):
+            sw = math.sin(t * 1.7 + i * 1.1 + (0 if sx < 0 else 0.6)) * 0.035
+            x = sx * 0.46 + sw
+            f += box(x, 1.74, z, 0.016, 0.18, 0.012, '#4e5256')
+            f += box(x, 1.63, z, 0.075, 0.035, 0.016, '#5d6165')
+    # batohy na sedácích
+    packs = [(-1, rows_used[2], '#7b3f35'), (1, rows_used[4], '#2f4a63'),
+             (-1, rows_used[6], '#5c5230'), (1, rows_used[8], '#44364f')]
+    for sx, z, col in packs:
+        f += box(sx * SEAT_X, 0.60, z - 0.06, 0.34, 0.26, 0.24, col)
+        f += box(sx * SEAT_X, 0.68, z - 0.19, 0.22, 0.10, 0.02, cmix_hex(col, 0.75))
+    # pruh v uličce u zadních dveří
+    f.append(quad((-0.32, 0.012, 11.7), (0.32, 0.012, 11.7), (0.32, 0.012, 12.1),
+                  (-0.32, 0.012, 12.1), P['yellow'], normal=(0, 1, 0)))
+    return f
+
+
+def cmix_hex(h, k):
+    h = h.lstrip('#')
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return '#%02x%02x%02x' % (int(r * k), int(g * k), int(b * k))
 
 
 def _front(t):
