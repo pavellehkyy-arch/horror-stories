@@ -21,7 +21,6 @@ OUT = B.arg('--out', os.path.join(HERE, 'frames_ep1'))
 G = -0.95                      # výška terénu venku
 EYE = Vector(B.EYE)
 YF, YB = B.Y_FRONT, B.Y_BACK
-OB = bpy.data.objects
 
 def ease(x):
     x = max(0.0, min(1.0, x))
@@ -70,7 +69,7 @@ def house(name, x, y, lit):
     for yy in (y - 2.8, y + 2.8):
         B.box(f'{name}_win{yy}', (fx - 0.08, yy, G + 1.7), (0.04, 1.3, 1.1), win, C)
         B.box(f'{name}_winf{yy}', (fx - 0.06, yy, G + 1.7), (0.04, 1.45, 1.25), B.mat('#efebe2', 0.8), C)
-    B.box(f'{name}_hall', (fx + 0.65, y, G + 1.1), (1.1, 1.3, 2.2), B.mat('#f2b660' if lit else '#2a2c2e', emit=1.0), C)
+    B.box(f'{name}_hall', (fx + 1.12, y, G + 1.1), (0.08, 1.3, 2.2), B.mat('#f2b660' if lit else '#2a2c2e', emit=1.0), C)
     hinge = B.empty(f'{name}_hinge', (fx - 0.02, y - 0.6, 0), C)
     B.box(f'{name}_door', (0, 0.6, G + 1.05), (0.07, 1.2, 2.1), B.mat('#5a3a2a', 0.8), C, bevel=0.01, parent=hinge)
     B.sphere(f'{name}_knob', (-0.05, 1.05, G + 1.0), 0.03, B.mat('#c9a24a', 0.4), C, parent=hinge)
@@ -103,7 +102,7 @@ def woman(loc, rot_z):
     B.sphere('w_skull', (0, 0, 0), 0.115, sk, C, parent=h, scale=(1, 1.02, 1.12), seg=32)
     cap = B.sphere('w_hair', (0, -0.01, 0.02), 0.125, hair, C, parent=h, scale=(1.05, 1.05, 1.1), seg=32)
     B.cut_cap(cap, lambda x, y, z: z > 0.04 or y < -0.02)
-    B.box('w_hair_back', (0, -0.07, -0.12), (0.26, 0.1, 0.3), hair, C, sub=2, parent=h)
+    B.box('w_hair_back', (0, -0.08, -0.05), (0.24, 0.08, 0.2), hair, C, sub=2, parent=h)
     B.sphere('w_nose', (0, 0.12, -0.015), 0.017, B.mat('#c8946e', 0.6), C, parent=h)
     m = B.sphere('w_mouth', (0, 0.108, -0.062), 0.03, B.mat('#8a3b3b', 0.6), C, parent=h, scale=(1.2, 0.3, 0.1))
     for s in (-1, 1):
@@ -149,12 +148,12 @@ def headphones(head):
         B.sphere(f'nina_cup{s}', (s * 0.14, 0, 0.0), 0.045, m, 'characters', parent=head, scale=(0.55, 1, 1))
 
 def door_hinge():
-    names = [o.name for o in OB if o.name.startswith(('door', 'lever'))]
+    names = [o.name for o in bpy.data.objects if o.name.startswith(('door', 'lever'))]
     bpy.context.view_layer.update()
     h = B.empty('back_hinge', (-0.37, YB - 0.02, 0), 'bus_interior')
     bpy.context.view_layer.update()
     for n in names:
-        o = OB[n]
+        o = bpy.data.objects[n]
         mw = o.matrix_world.copy()
         o.parent = h
         o.matrix_world = mw
@@ -177,13 +176,13 @@ def build():
     S['phone'], S['hood'], S['hand'] = pov_rigs(sc.camera)
     headphones(B.KIDS['nina']['head'])
     S['bdoor'] = door_hinge()
-    for o in list(OB):  # stromy, které by stály v domech nebo na cestě
+    for o in list(bpy.data.objects):  # stromy, které by stály v domech nebo na cestě
         if o.name.startswith(('tree', 'br')) and o.type == 'MESH':
             p = o.matrix_world.translation if o.name.startswith('tree') else None
             if p is None:
                 continue
             if 5.0 < p.x < 26 and 0 < p.y < 75:
-                for q in [o] + [OB[n] for n in [f'br{o.name[4:]}_{b}' for b in range(5)] if n in OB]:
+                for q in [o] + [bpy.data.objects[n] for n in [f'br{o.name[4:]}_{b}' for b in range(5)] if n in bpy.data.objects]:
                     q.hide_render = True
     B.toon_outlines(float(B.arg('--outline', 0.008)))
     B.render_settings(sc)
@@ -201,7 +200,7 @@ def vis(interior=True, phone=False, hood=False, hand=False):
     B.COLL['hood'].hide_render = not hood
     B.COLL['hand'].hide_render = not hand
     for n in ('pov_sleeve0', 'pov_sleeve1', 'pov_hand0', 'pov_hand1'):
-        OB[n].hide_render = phone
+        bpy.data.objects[n].hide_render = phone
 
 def cam(loc, tgt, lens, t=0.0, k=1.0, roll=0.0):
     sw = Vector((0.006 * math.sin(t * 2.1) + 0.003 * math.sin(t * 5.3), 0, 0.005 * math.sin(t * 3.7 + 1))) * k
@@ -209,25 +208,25 @@ def cam(loc, tgt, lens, t=0.0, k=1.0, roll=0.0):
     B.look(c, Vector(loc) + sw, Vector(tgt), roll + 0.006 * math.sin(t * 1.6) * k)
     c.data.lens = lens
     h = 0.05 * 12 / lens                       # kapuce: dolní okraj ~ horních 12 % obrazu
-    S['hood'].location = (0, 0.09 + 0.76 * h, -0.05)
+    S['hood'].location = (0, 0.9 * h - 0.09, -0.05)  # obraz je v otvoru, horní okraj kryje obruč
 
 def scenery(y):
     B.SCENERY.location.y = y
 
 def drv(gaze_eli=0.0, stand=0.0, turn=0.0, point=0.0, count=0.0, mouth=0.0):
-    root = OB['driver']
+    root = bpy.data.objects['driver']
     root.location = (-0.6, YF - 1.05, 0.6 + 0.32 * stand)
     root.rotation_euler = (0, 0, math.pi * turn + count)
     g = B.DRV['gaze']
     g.rotation_euler = (-0.02 + 0.07 * gaze_eli, 0, -0.09 * gaze_eli)
     for s in (-1, 1):
-        OB[f'drv_brow{s}'].location.z = B.DRV_BROW - 0.006 * gaze_eli
-        OB[f'drv_lid{s}'].location.z = B.DRV_LID - 0.004 * gaze_eli
-    fa, ha = OB['drv_farm1'], OB['drv_hand1']
+        bpy.data.objects[f'drv_brow{s}'].location.z = B.DRV_BROW - 0.006 * gaze_eli
+        bpy.data.objects[f'drv_lid{s}'].location.z = B.DRV_LID - 0.004 * gaze_eli
+    fa, ha = bpy.data.objects['drv_farm1'], bpy.data.objects['drv_hand1']
     fa.location = Vector((0.23, 0.26, 0.42)).lerp(Vector((0.25, 0.32, 0.66)), point)
     fa.rotation_euler = (-0.35 - 1.0 * point, 0, 0.25 - 0.1 * point)
     ha.location = Vector((0.17, 0.43, 0.47)).lerp(Vector((0.24, 0.5, 0.8)), point)
-    OB['drv_mouth'].scale = (1.15, 0.3, 0.1 + 0.18 * mouth)
+    bpy.data.objects['drv_mouth'].scale = (1.15, 0.3, 0.1 + 0.18 * mouth)
 
 def talk(t, a, b):
     return abs(math.sin((t - a) * 11)) if a < t < b else 0.0
@@ -281,7 +280,7 @@ def s_rule1(t, tl):
     vis(phone=True, hood=hood); scenery(20 - V * tl); heads(t); drv(); phone()
     cam(EYE, Vector((-0.62, B.ROWS[0] + 0.9, 0.8)), 18, t)
     if hood:
-        S['hood'].location.y += 0.12 * (1 - ramp(tl, 3.7, 4.7))
+        S['hood'].location.y += 0.04 * (1 - ramp(tl, 3.7, 4.7))
 
 def s_nina(t, tl):
     vis(hood=True); scenery(0 - V * tl); heads(t); drv()
@@ -311,7 +310,7 @@ def s_sitdown(t, tl):
 
 def s_window(t, tl):
     vis(hood=True); scenery(-28.5 + 55 - V * tl); heads(t); drv()
-    cam(EYE, Vector((-4.0, EYE.y + 1.3, 1.0)), 22, t)
+    cam(EYE, Vector((-4.0, EYE.y + 2.6, 1.05)), 22, t)
 
 def s_rule3(t, tl):
     vis(phone=True, hood=True); phone(); heads(t); drv()
@@ -410,7 +409,7 @@ def s_porch(t, tl):
 
 def woman_face(tl, say=None):
     for s in (-1, 1):
-        OB[f'w_pupil{s}'].location.z = 0.018 - 0.006
+        bpy.data.objects[f'w_pupil{s}'].location.z = 0.018 - 0.006
     S['w_head'].rotation_euler = (0.18, 0, 0.0)  # dívá se dolů na Eliho
     m = talk(tl, *say) if say else 0.0
     S['w_mouth'].scale = (1.3, 0.3, 0.12 + 0.2 * m)
@@ -419,7 +418,7 @@ def s_door(t, tl):
     vis(interior=False, hood=True); scenery(0)
     S['hinge'].rotation_euler = (0, 0, math.radians(95) * ramp(tl, 0.0, 1.6))
     woman_face(tl)
-    cam(Vector((11.25, 59.85, G + 1.54)), Vector((12.7, 60.0, G + 1.5)), 24, t, k=0.4)
+    cam(Vector((10.7, 59.9, G + 1.54)), Vector((12.7, 60.0, G + 1.5)), 24, t, k=0.4)
 
 def s_eli(t, tl):
     vis(interior=False, hood=True, phone=tl > 3.0); scenery(0)
@@ -429,19 +428,19 @@ def s_eli(t, tl):
         cam(Vector((11.35, 59.95, G + 1.54)), Vector((12.7, 60.0, G + 1.58)), 40, t, k=0.3)
     else:
         phone()
-        cam(Vector((11.25, 59.85, G + 1.54)), Vector((11.6, 59.9, G + 0.6)), 18, t)
+        cam(Vector((10.7, 59.9, G + 1.54)), Vector((11.6, 59.9, G + 0.6)), 18, t)
 
 def s_rule6(t, tl):
     vis(interior=False, hood=True); scenery(0)
     S['hinge'].rotation_euler = (0, 0, math.radians(95))
     woman_face(tl)
-    cam(Vector((11.25, 59.85, G + 1.54)), Vector((12.7, 60.0, G + 1.45)), 26 + 4 * tl / 8, t, k=0.3)
+    cam(Vector((10.7, 59.9, G + 1.54)), Vector((12.7, 60.0, G + 1.45)), 26 + 4 * tl / 8, t, k=0.3)
 
 def s_choice(t, tl):
     vis(interior=False, hood=True, phone=True); scenery(0); phone(-0.06)
     S['hinge'].rotation_euler = (0, 0, math.radians(95))
     woman_face(0)
-    cam(Vector((11.25, 59.85, G + 1.54)), Vector((12.2, 60.0, G + 1.0)), 18, 0)
+    cam(Vector((10.7, 59.9, G + 1.54)), Vector((12.2, 60.0, G + 1.0)), 18, 0)
 
 SHOTS = [  # (začátek, délka, funkce, statický)
     (0, 4, None, False),          # 1 hook = náhled 4 s (klíčované snímky z build_scene)
@@ -500,8 +499,9 @@ def main():
             continue
         if not stripped:
             sc.frame_set(60)
-            for o in OB:
-                o.animation_data_clear()
+            for coll_ in (bpy.data.objects, bpy.data.cameras, bpy.data.materials, bpy.data.lights):
+                for o in coll_:
+                    o.animation_data_clear()
             stripped = True
         frames = [n // 2] if test else ([0] if still else range(n))
         for k in frames:
@@ -515,4 +515,11 @@ def main():
                 shutil.copyfile(os.path.join(OUT, f'f{f0:04d}.png'), os.path.join(OUT, f'f{f0 + k:04d}.png'))
 
 if __name__ == '__main__':
-    main()
+    if '--debug' in B.argv:
+        build(); s_rule1(18, 4.5); bpy.context.view_layer.update(); cd = bpy.context.scene.camera.data; print('CAM', cd.lens, cd.sensor_fit, cd.sensor_height, cd.angle, bpy.context.scene.camera.scale[:], bpy.context.scene.camera.parent)
+        c = bpy.context.scene.camera
+        for n in ('phone_rig', 'ph_body', 'hood_rim'):
+            o = bpy.data.objects[n]
+            print(n, tuple(round(v, 3) for v in (c.matrix_world.inverted() @ o.matrix_world.translation)), o.hide_render, [x.name for x in o.users_collection], [x.hide_render for x in o.users_collection])
+    else:
+        main()
