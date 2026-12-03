@@ -82,3 +82,14 @@ Každý záběr odpovídá na otázku z předchozího. Když v tabulce chybí sl
 ## Grafika k tomu (plán z minula)
 
 Okna autobusu s krajinou · ruce napojené na ramena · autobus zvenku s detaily · ulice s 5 domy · strašidelný dům (veranda, okenice, suchý strom, záclona nahoře) · paní hezčí, drdol, svetr přes fleece depa · chodba s tapetou, obrázky, schody, tmavý konec.
+
+## ⚠️ Stav: neschváleno – kostra nedrží (zpětná vazba majitele)
+
+Scénář v2 i tahle v3 podle majitele **nenavazují a nedávají smysl**. Před dalším renderem je potřeba přepsat kostru od začátku. Známé díry:
+- Počítání na zastávce (pravidlo ③) nemá příčinu ani následek.
+- Proč mu mobil začne psát zrovna teď a odkud odesílatel ví, co se v autobuse děje.
+- Proč ho řidič nechá utéct a pak se vrátí.
+- Proč je cílem právě dům se světlem a kdo je žena.
+- Hlavní postava je 10 let, `series-bible.md` chce 15+.
+
+Technika je hotová a dá se použít s novým scénářem: `animation/blender/ep1/ep1.py` (scéna, záběry, `--corners`), `compose_ep1.py` (titulky, zprávy na obrazovce i na displeji mobilu, střih `KEEP`, čisté stříhání hlasů), hlasy v `sfx/`.
