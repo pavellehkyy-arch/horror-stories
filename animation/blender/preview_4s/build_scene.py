@@ -7,9 +7,10 @@ Scéna se staví celá kódem. Kolekce: bus_interior, outside, characters, extra
 props, camera_rig, lighting. Set autobusu je znovupoužitelný pro celou sérii.
 
 Záběry (30 fps, 120 snímků):
-  A  0,00–1,30 s  celek z uličky dozadu: tři děti, zadní nouzové dveře
-  B  1,30–2,90 s  Eliho pohled uličkou dopředu, přísun na záda řidiče → PRICE
-  C  2,90–4,00 s  detail Eli: pohled se zaostří, obočí se stáhne
+Vše POV Eliho (sedadlo 14, poslední řada vlevo):
+  A  0,00–1,20 s  pohled dopředu uličkou: plný autobus, Theo se otočí přes opěradlo
+  B  1,20–2,80 s  zaostření na záda řidiče → vyšívka PRICE
+  C  2,80–4,00 s  zpětné zrcátko: oči řidiče z cesty → přímo na Eliho (3,2 s)
 """
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector, Euler
@@ -20,7 +21,9 @@ def arg(name, default):
 
 FPS = 30
 F_END = 120
-CUT_B, CUT_C = 40, 88          # první snímek záběru B a C
+CUT_B, CUT_C = 37, 85          # první snímek záběru B a C
+EYE = (-0.36, -4.33, 1.36)       # Eliho oči (POV), sedadlo 14
+MIRROR = (-0.28, 4.98, 1.74)     # střed zpětného zrcátka
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = arg('--out', os.path.join(HERE, 'frames'))
 FONT = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
@@ -293,8 +296,8 @@ def build_bus():
     cyl('column', (-0.6, yf - 0.55, 1.0), (-0.6, yf - 0.35, 0.85), 0.03, mat('#1d1e21', 0.6), C)
     # přepážka za řidičem a tyč u schodů
     box('barrier', (-0.62, yf - 1.55, 0.55), (0.9, 0.04, 0.6), mat('#c5c0b0', 0.7), C, bevel=0.01)
-    cyl('barrier_bar', (-0.17, yf - 1.55, 0.25), (-1.07, yf - 1.55, 0.85), 0.018, mat(METAL, 0.3, metal=1), C)
-    cyl('stanchion', (-0.18, yf - 1.55, 0.0), (-0.18, yf - 1.55, 1.84), 0.02, mat(METAL, 0.3, metal=1), C)
+    cyl('barrier_bar', (0.0, yf - 1.55, 0.25), (-1.07, yf - 1.55, 0.85), 0.018, mat(METAL, 0.3, metal=1), C)
+    cyl('stanchion', (0.0, yf - 1.55, 0.0), (0.0, yf - 1.55, 1.84), 0.02, mat(METAL, 0.3, metal=1), C)
     cyl('stanchion2', (0.3, yf - 1.3, 0.0), (0.3, yf - 1.3, 1.84), 0.02, mat(METAL, 0.3, metal=1), C)
     # sedačka řidiče
     box('drv_seat', (-0.6, yf - 1.05, 0.55), (0.52, 0.48, 0.1), mat('#1f2124', 0.8), C, bevel=0.03)
@@ -478,6 +481,20 @@ def kid(name, loc, rot_z, skin, top, pants, hair, scale=1.0, c='characters', fac
     KIDS[name] = dict(root=root, head=head, **eyes)
     return KIDS[name]
 
+DRV = {}
+
+def mirror():
+    """Zpětné zrcátko natočené tak, aby Eli ze sedadla 14 viděl oči řidiče."""
+    C = 'bus_interior'
+    M = Vector(MIRROR)
+    eyes = Vector((-0.6, Y_FRONT - 1.05 - 0.03 + 0.1, 0.6 + 0.93 + 0.02))
+    n = ((eyes - M).normalized() + (Vector(EYE) - M).normalized()).normalized()
+    rot = n.to_track_quat('Z', 'Y').to_euler()
+    glass = box('mirror_glass', tuple(M), (0.5, 0.16, 0.01), mat('#eef1f2', 0.02, metal=1.0), C, rot=rot)
+    frame = box('mirror_frame', tuple(M - n * 0.012), (0.54, 0.2, 0.02), mat('#1d1e21', 0.6), C, bevel=0.02, rot=rot)
+    cyl('mirror_stem', tuple(M - n * 0.02 + Vector((0, 0.02, 0.08))), (M.x, M.y + 0.15, ROOF_H - 0.03), 0.014, mat('#1d1e21', 0.6), C)
+    return glass
+
 def driver():
     C = 'characters'
     yf = Y_FRONT
@@ -497,7 +514,19 @@ def driver():
     for s in (-1, 1):
         sphere(f'drv_ear{s}', (s * 0.115, -0.01, 0.0), 0.028, sk, C, parent=head, scale=(0.5, 1, 1))
     hair = sphere('drv_hair', (0, -0.008, 0.02), 0.12, mat('#2b2622', 0.95), C, parent=head, scale=(1, 1.05, 1.1), seg=32)
-    cut_cap(hair, lambda x, y, z: (z > 0.02) or (y < -0.03 and z > -0.07))
+    cut_cap(hair, lambda x, y, z: (z > 0.058) or (y < -0.03 and z > -0.07))
+    sphere('drv_nose', (0, 0.124, -0.015), 0.02, mat('#a87a5a', 0.6), C, parent=head, scale=(0.9, 0.9, 1.2))
+    sphere('drv_mouth', (0, 0.112, -0.068), 0.024, mat('#5a352a', 0.6), C, parent=head, scale=(1, 0.3, 0.22))
+    for s in (-1, 1):
+        sphere(f'drv_eyew{s}', (s * 0.043, 0.1, 0.018), 0.029, mat(EYE_W, 0.35), C, parent=head, scale=(1, 0.55, 1.0))
+        sphere(f'drv_lid{s}', (s * 0.043, 0.1, 0.05), 0.031, sk, C, parent=head, scale=(1.05, 0.62, 0.42))
+        box(f'drv_brow{s}', (s * 0.046, 0.112, 0.056), (0.05, 0.02, 0.013), mat('#2b2622', 0.8), C, bevel=0.005, parent=head,
+            rot=(0, s * 0.12, 0))
+    gaze = empty('drv_gaze', (0, 0, 0), C, parent=head)
+    for s in (-1, 1):
+        sphere(f'drv_pupil{s}', (s * 0.043, 0.114, 0.016), 0.016, mat(PUPIL, 0.2), C, parent=gaze, scale=(1, 0.5, 1.1))
+        sphere(f'drv_glint{s}', (s * 0.043 + 0.006, 0.121, 0.026), 0.004, mat('#ffffff', 0.2, emit=2.0), C, parent=gaze)
+    DRV['gaze'], DRV['head'] = gaze, head
     # vyšívka PRICE na zádech
     ty = -0.205 - 0.002
     emb = empty('embroidery', (0, ty, 0.55), C, parent=root)
@@ -550,14 +579,31 @@ def cast():
     # NINA: poslední řada vpravo
     nina = kid('nina', (0.6, ROWS[0] + 0.02, 0.52), 0.1, '#c58c63', '#b8363d', '#2e3442', 'nina', scale=1.12)
     # THEO: předposlední řada vlevo, sedí bokem do uličky a otáčí se dozadu
-    theo = kid('theo', (-0.36, ROWS[1] + 0.02, 0.52), -math.radians(105), '#e7bf9f', '#8a8e93', '#34383f', 'theo', sweater=True, scale=1.15)
-    theo['head'].rotation_euler = (0.05, 0, math.radians(55))
+    # (otočený čelem dozadu, klečí na sedačce a kouká přes opěradlo na Eliho)
+    theo = kid('theo', (-0.66, ROWS[1] + 0.08, 0.7), math.radians(-160), '#e7bf9f', '#8a8e93', '#34383f', 'theo', sweater=True, scale=1.12)
+    theo['head'].rotation_euler = (0.12, 0, math.radians(-12))
+    for ob in bpy.data.objects:  # nohy jsou za opěradlem
+        if ob.name.startswith(('theo_thigh', 'theo_shin', 'theo_shoe')):
+            ob.hide_render = True
+    # Eli je kamera (POV): tělo schované, vidět jsou jen rukávy a ruce na opěradle
+    for ob in bpy.data.objects:
+        if ob.name == 'eli' or ob.name.startswith('eli_'):
+            ob.hide_render = True
+    hood, sk = mat('#5f9a4e', 0.9), mat('#7a4a2e', 0.7)
+    for i, (sh, hand) in enumerate((((-0.24, -4.3, 0.98), (-0.4, -3.9, 1.13)), ((-0.95, -4.3, 0.98), (-0.78, -3.9, 1.13)))):
+        cyl(f'pov_sleeve{i}', sh, hand, 0.05, hood, 'characters')
+        sphere(f'pov_hand{i}', hand, 0.047, sk, 'characters', scale=(1.1, 1.0, 0.8))
     # statisté vepředu (bez obličeje, budou rozostření)
     tops = ('#5b6f8f', '#8b7355', '#6b4f6b', '#4f6f6a', '#9a8f7a', '#5f5a7a', '#7a5a4f')
-    spots = [(-1, 3), (1, 4), (-1, 5), (1, 6), (-1, 7), (1, 8), (-1, 8)]
-    for i, (side, r) in enumerate(spots):
-        k = kid(f'extra{i}', (side * rnd.uniform(0.55, 0.9), ROWS[r] + 0.02, 0.52), rnd.uniform(-0.2, 0.2),
-                rnd.choice(('#7a4a2e', '#c58c63', '#e7bf9f', '#a8714f')), tops[i], '#3a3f4a', 'extra',
+    spots = []
+    for r in range(2, 10):
+        for side in (-1, 1):
+            if rnd.random() < 0.82:
+                x = rnd.uniform(0.82, 0.95) if side < 0 else rnd.uniform(0.5, 0.92)
+                spots.append((side * x, r))
+    for i, (x, r) in enumerate(spots):
+        k = kid(f'extra{i}', (x, ROWS[r] + 0.02, 0.52), rnd.uniform(-0.6, 0.6),
+                rnd.choice(('#7a4a2e', '#c58c63', '#e7bf9f', '#a8714f')), tops[i % len(tops)], '#3a3f4a', 'extra',
                 c='extras', face=False, scale=rnd.uniform(0.92, 1.05))
         KIDS[f'extra{i}']['phase'] = rnd.uniform(0, 6)
     return eli, nina, theo
@@ -593,8 +639,19 @@ def animate_faces(eli, nina, theo):
     # Theo znuděný: přivřené oči, kouká na Eliho
     for lid in theo['lids']:
         key(lid, 'location', 1, 0.052, 2)
-    key(theo['gaze'], 'rotation_euler', 1, 0.35, 2)
-    key(theo['gaze'], 'rotation_euler', 1, -0.08, 0)
+    key(theo['gaze'], 'rotation_euler', 1, 0.0, 2)
+    key(theo['gaze'], 'rotation_euler', 1, -0.06, 0)
+    # řidič: oči na silnici → ve 3,2 s přímo do zrcátka (na Eliho). Nic jiného se nehne.
+    g = DRV['gaze']
+    for f, rx, rz in ((1, -0.02, 0.0), (96, -0.02, 0.0), (104, 0.05, -0.09), (F_END, 0.05, -0.09)):
+        key(g, 'rotation_euler', f, rx, 0)
+        key(g, 'rotation_euler', f, rz, 2)
+    for f, z in ((1, 0.056), (97, 0.056), (104, 0.049), (F_END, 0.048)):  # obočí se stáhne
+        for s in (-1, 1):
+            key(bpy.data.objects[f'drv_brow{s}'], 'location', f, z, 2)
+    for f, z in ((1, 0.05), (89, 0.05), (91, 0.012), (93, 0.05), (F_END, 0.05)):  # mrknutí
+        for s in (-1, 1):
+            key(bpy.data.objects[f'drv_lid{s}'], 'location', f, z, 2)
     key(theo['mouth'], 'scale', 1, 1.3, 0)
 
 def bus_motion():
@@ -655,26 +712,29 @@ def build_camera(drv_head):
         sway = Vector((0.006 * math.sin(tt * 2.1) + 0.003 * math.sin(tt * 5.3),
                        0, 0.005 * math.sin(tt * 3.7 + 1) + 0.015 * bump))
         roll = 0.006 * math.sin(tt * 1.6) + 0.004 * math.sin(tt * 4.1) + 0.01 * bump
-        if f < CUT_B:   # A: celek z uličky dozadu, pomalý přísun
-            u = (f - 1) / (CUT_B - 1)
-            loc = Vector((0.4, -1.15 - 0.3 * ease_io(u), 1.8))
-            tgt = Vector((-0.12, ROWS[0] - 0.1, 0.9))
-            lens, fd, fs = 15.5, (loc - Vector((-0.2, ROWS[0], 1.1))).length, 5.6
-        elif f < CUT_C:  # B: Eliho pohled uličkou dopředu, přísun na PRICE
+        eye = Vector(EYE) + Vector((0.004 * math.sin(tt * 1.9), 0, 0.006 * math.sin(tt * 2.6)))  # dech
+        if f < CUT_B:   # A: POV dopředu uličkou, pohled sjede z Thea na řidiče
+            u = ease_io((f - 1) / (CUT_B - 1))
+            loc = eye
+            tgt = Vector((-0.6 + 0.2 * u, 4.0, 1.12 + 0.06 * u))
+            lens, fd, fs = 15.5, 3.0 + 4 * u, 4.0
+        elif f < CUT_C:  # B: zaostření na záda řidiče, PRICE
             u = (f - CUT_B) / (CUT_C - 1 - CUT_B)
-            e = ease_out(u * 1.05)
-            loc = Vector((-0.12 - 0.1 * e, ROWS[0] + 0.3 + 6.3 * e, 1.42 - 0.12 * e))
-            tgt = Vector((-0.12 + (price.x + 0.12) * (0.3 + 0.7 * e), price.y, 1.05 + (price.z - 1.05) * e))
-            lens = 18 + 22 * e
+            e = ease_out(u * 1.08)
+            loc = eye + Vector((0.06 * e, 0.12 * e, 0.02 * e))
+            tgt = Vector((-0.4, 4.0, 1.18)).lerp(price, e)
+            lens = 15.5 + 82 * e
             fd = (loc - price).length
             fs = 2.8
-        else:           # C: detail Eli
+        else:           # C: zpětné zrcátko, oči řidiče
             u = (f - CUT_C) / (F_END - CUT_C)
-            loc = Vector((-0.52 - 0.02 * u, ROWS[0] + 0.5 - 0.05 * ease_io(u), 1.3))
-            tgt = eli_head + Vector((0, 0, -0.07))
-            lens = 17 + 2.5 * u
-            fd = (loc - eli_head).length - 0.1
-            fs = 2.0
+            loc = eye + Vector((0.06, 0.12, 0.02))
+            tgt = Vector(MIRROR) + Vector((0.0, 0, -0.005))
+            lens = 205 + 20 * ease_io(u)
+            sway = sway * 0.4
+            roll = roll * 0.4
+            fd = (loc - Vector(MIRROR)).length + 0.75
+            fs = 16.0
         look(cam, loc + sway, tgt, roll)
         cam_d.lens = lens
         cam_d.dof.focus_distance = fd
@@ -731,10 +791,10 @@ def render_settings(sc):
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
     sc.cycles.diffuse_bounces = 3
-    sc.cycles.glossy_bounces = 1
+    sc.cycles.glossy_bounces = 2
     sc.cycles.transparent_max_bounces = 2
     sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
-    sc.cycles.blur_glossy = 1.0
+    sc.cycles.blur_glossy = 0.0
     r.resolution_x, r.resolution_y = 1080, 1920
     r.resolution_percentage = int(arg('--scale', 100))
     r.film_transparent = False
@@ -754,6 +814,7 @@ def build():
     straps()
     eli, nina, theo = cast()
     _, drv_head = driver()
+    mirror()
     animate_faces(eli, nina, theo)
     bus_motion()
     build_camera(drv_head)

@@ -36,5 +36,6 @@ BPY=python3 ./render.sh         # snímky (Cycles CPU) → titulky + vinětace +
 - `build_scene.py --frames 20,60 --scale 40` = rychlé kontrolní snímky; `--save` uloží `scene.blend`.
 - Kolekce: `bus_interior`, `outside`, `characters`, `extras`, `props`, `camera_rig`, `lighting`.
 - Titulky jsou samostatná vrstva s alfou (`titles/`), mění se v `compose.py` bez nového renderu scény.
-- Záběry: A 0–1,3 s celek z uličky dozadu (Eli, Nina, Theo, nouzové dveře) · B 1,3–2,9 s Eliho pohled uličkou, přísun na záda řidiče → PRICE · C 2,9–4,0 s detail Eli, přimhouří oči.
-- Render: 4 jádra CPU, 67 % rozlišení, 12 vzorků + odšumění ≈ 35 s na snímek (~70 min za 4 s). S GPU nebo v EEVEE na Macu by to byly minuty.
+- Vše POV Eliho (sedadlo 14, kamera `EYE`, jeho tělo je schované, vidět jsou rukávy): A 0–1,2 s pohled uličkou dopředu, plný autobus, Theo kouká přes opěradlo · B 1,2–2,8 s zaostření na záda řidiče → PRICE · C 2,8–4,0 s zpětné zrcátko (`MIRROR`, natočí se samo mezi oči řidiče a `EYE`), ve 3,2 s se řidič podívá přímo na Eliho.
+- Zrcátko je skutečné zrcadlo (Cycles), obličej řidiče v něm není podvržený – při změně `EYE` nebo `MIRROR` zůstane odraz správný.
+- Render: 4 jádra CPU, 55 % rozlišení, 12 vzorků + odšumění ≈ 25 s na snímek (~50 min za 4 s). S GPU nebo v EEVEE na Macu by to byly minuty.

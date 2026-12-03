@@ -5,5 +5,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=${BPY:-python3}
-$PY build_scene.py --frames 1-120 --scale "${SCALE:-67}" --samples "${SAMPLES:-12}" --out frames
+$PY build_scene.py --frames 1-120 --scale "${SCALE:-55}" --samples "${SAMPLES:-12}" --out frames
 python3 compose.py frames preview_4s.mp4
