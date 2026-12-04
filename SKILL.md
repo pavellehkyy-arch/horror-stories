@@ -1,82 +1,67 @@
 ---
-name: horror-stories
-description: Taktika a šablony pro tvorbu animovaných horor-příběhů na krátké video ve formátu "rules horror" - POV, anonymní pravidla v telefonu, eskalující zvraty, volba v komentářích, číslované díly. Použij při plánování dílu, psaní scénáře, návrhu pravidel nebo rozvržení série. Triggers - horor, horror story, scénář na horor, rules horror, pravidla, školní autobus, nový díl, POV příběh.
+name: horror-video
+description: Kompletní recept na animované hororové video na výšku (Reels/TikTok) ve stylu série DO NOT ALIGHT — vlastní SVG generátory, ElevenLabs hlasy, ffmpeg sestavení. Použij vždy, když mám vytvořit nový díl nebo nové video v tomhle stylu.
 ---
 
-# Horror stories — formát "rules horror"
+# Hororové video — kompletní recept
 
-Formát je postavený na jednom motoru: **divák je v příběhu a někdo mu posílá pravidla, která nesmí porušit.**
+Tenhle repozitář **není** teorie. Je to funkční pipeline, která vyrobila
+`episodes/ep01-do-not-alight/`. Když chce uživatel „vytvořit video",
+postupuj podle téhle stránky a sahej do `recipe/` pro detaily.
 
-Obecné principy (hooky, retence, zvraty, psychologie, platformy) jsou ve skillu `viral-video-skill`. Tady je jen to, co platí pro tenhle koncept.
+## Co to vyrábí
 
-## Pracovní postup pro jeden díl
+Svislé video 1080×1920, 30 fps, 85–95 s, ~35 MB. Minimalistická 3D-plochá
+animace v chladné modrozelené paletě, vypravěč ve druhé osobě, titulky po
+2–3 slovech, volba v komentářích na konci. **Žádný externí video generátor** —
+obraz vzniká z SVG, které si Claude napíše sám, vyrenderuje přes `rsvg-convert`
+a poskládá v `ffmpeg`.
 
-### 1. Situace (jedna věta)
-> POV: *[běžná situace]*, ale *[jedna věc je špatně]*.
+## Pořadí práce (neměnit)
 
-Pravidlo: situace musí být **známá a každodenní** (autobus, výtah, noční směna, čekárna). Horor vzniká z toho, že se známé místo chová špatně — ne z exotické lokace.
+Tohle pořadí je důležité. Když se začne obrazem, vznikne hezké video bez příběhu.
 
-### 2. Zdroj pravidel
-Kdo píše? Ještě to **neprozrazuj divákovi**, ale ty to musíš vědět od začátku, protože na tom stojí finální obrat → `references/rules.md`.
+1. **Příběh** → `recipe/01-story.md`
+   Vymysli dva zdroje, které si odporují, zasazenou bombu a nemožné účetnictví.
+   Teprve když tohle drží, pokračuj.
+2. **Scénář a titulky** → `recipe/02-script.md`
+3. **Hlasy** → `recipe/03-voice.md`
+   Vygeneruj přes ElevenLabs. **Počkej na hlasy, než budeš stavět obraz** —
+   délky frází určují střihovou osu.
+4. **Zvuková osa** → `recipe/04-audio.md`
+   Detekce pauz, vložené mezery pro rozhlas, mix. Tím vznikne časová kostra.
+5. **Vizuální plotny** → `recipe/05-visual.md`
+6. **Animované záběry** → `recipe/06-animation.md`
+7. **Sestavení** → `recipe/07-assembly.md`
+8. **Kontrola** → `recipe/08-checklist.md`
 
-### 3. Pět pravidel
-Napiš je dřív než scénář. Pravidla **jsou** dramaturgie. → `references/rules.md`
+## Nepřekročitelná pravidla
 
-### 4. Beat sheet
-Rozlož pravidla a zvraty do času → `references/beat-sheet.md`
+1. **Dva zdroje, oba autorita, jeden lže.** Každý má informaci, kterou mít
+   nemůže. Divák nemá nástroj, jak rozhodnout. To je celý motor.
+2. **Druhá osoba, přítomný čas.** Divák *je* postava.
+3. **Zasazená bomba v prvních 15 s**, návrat v posledních 25 s.
+4. **Horor je v účetnictví, ne v krvi.** Číslo, které nesedí — ne monstrum.
+5. **Žádná krev, žádná bytost v záběru.** Hrozba je informace.
+6. **Konkrétní čísla.** 1:04, ROUTE 9, CAR 1407. Specifičnost dělá věrohodnost.
+7. **Konec je volba, ne odhalení.** Dvě možnosti, obě po obratu podezřelé.
+8. **Max 3 slova na titulek**, s 0,15 s předstihem před hlasem.
+9. **Jedna žlutá.** V celém videu smí být jedno zvýrazněné slovo v hooku.
+10. **Ticho jako zvuk.** Žádný ruch kolejí/motoru až do klimaxu.
 
-### 5. Volba na konec
-Dvě možnosti, obě po obratu podezřelé → `references/choice.md`
+## Rychlý start pro nový díl
 
-### 6. Produkce
-Vizuál, telefonní UI, titulky, zvuk → `references/production.md`
-
-### 7. Kontrola
-→ `references/checklist.md`
-
-## Nepřekročitelná pravidla formátu
-
-1. **Pravidla přicházejí v telefonu**, jako notifikace od UNKNOWN NUMBER, s časem. Nikdy je nevyslovuje postava.
-2. **Diegetické hodiny běží.** Každá notifikace má o pár minut pozdější čas než předchozí.
-3. **Druhá osoba.** Popisek začíná „POV:", postava je „ty".
-4. **Max 5 pravidel na díl.** Šest je už únava.
-5. **Hrozba nikdy nevysvětlí sama sebe.** Žádné monology, žádné odhalení motivu.
-6. **Nic nadpřirozeného.** Hrozba je vždy člověk nebo systém. Nevysvětlené je děsivější než nadpřirozené a zároveň to drží příběh uvěřitelný.
-7. **Žádná explicitní brutalita.** Napětí nese nejistota, ne obraz. Platformy navíc grafické násilí omezují v doporučování.
-8. **Díl končí volbou**, ne rozuzlením.
-9. **Série má jméno a číslo dílu** v posledním framu.
-
-## Výstup plánu dílu
-
-```
-SÉRIE / DÍL:
-POV VĚTA:
-ZDROJ PRAVIDEL (skrytá pravda):
-PĚT PRAVIDEL:
-  RULE 1 (čas):
-  RULE 2 (čas):
-  RULE 3 (čas):
-  RULE 4 (čas):
-  RULE 5 (čas):
-ZVRATY (čas + typ + co zavírá / co otevírá):
-PŘEDZNAMENÁNÍ FINÁLNÍHO OBRATU (2×):
-BEAT SHEET PO SEKUNDÁCH:
-DIEGETICKÉ POČÍTADLO:
-VOLBA NA KONCI (obě možnosti + cena):
-TITULKY (klíčové hlášky):
-ZVUK (kde je ticho):
-POPISEK + KLÍČOVÁ SLOVA:
+```bash
+cd pipeline
+# 1. uprav generátory na nové prostředí (barvy, geometrie)
+python3 carwalk.py        # průjezd prostorem
+python3 hero.py           # záběry hlavní postavy
+python3 face.py           # antagonista + plotna pro glitch
+python3 glitch.py         # glitchové prostřihy
+python3 shots2.py         # okno + telefon
+python3 choice3.py        # koncová karta
+bash audio.sh             # zvuková osa z vo.mp3 + pa.mp3
+python3 build.py          # sestavení + titulky
 ```
 
-## Reference
-
-| Soubor | K čemu |
-|---|---|
-| `references/format.md` | proč formát funguje, anatomie motoru |
-| `references/rules.md` | jak psát pět pravidel a zdroj pravidel |
-| `references/beat-sheet.md` | rozvržení času, šablony podle délky |
-| `references/choice.md` | finální volba a komentáře |
-| `references/series-bible.md` | svět, postavy, opakující se prvky, plán sérií |
-| `references/production.md` | vizuál, telefonní UI, titulky, zvuk, rekvizity |
-| `references/case-studies.md` | rozbor dvou referenčních videí |
-| `references/checklist.md` | kontrola před produkcí a před publikací |
+Podrobně, včetně toho, co se kdy pokazilo, je v `recipe/07-assembly.md`.

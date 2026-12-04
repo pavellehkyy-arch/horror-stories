@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="120 20 310 551">
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16262c"/><stop offset="1" stop-color="#070d10"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3f45"/><stop offset="0.5" stop-color="#1a282d"/><stop offset="1" stop-color="#101a1e"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1ee"/><stop offset="0.55" stop-color="#cbd9d6"/><stop offset="1" stop-color="#a7b8b5"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.34"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<radialGradient id="v" cx="0.5" cy="0.46" r="0.68"><stop offset="0.4" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.9"/></radialGradient>
+<clipPath id="k"><rect x="120" y="20" width="310" height="551"/></clipPath>
+</defs>
+<g clip-path="url(#k)">
+<rect x="120" y="20" width="310" height="551" fill="url(#a)"/>
+<polygon points="120,20 430,20 430,52 120,62" fill="#bfe4da" opacity="0.30"/>
+<polygon points="120,76 430,60 430,140 120,160" fill="#0a1216"/>
+<polygon points="120,408 430,380 430,470 120,506" fill="#0d2420" opacity="0.8"/>
+<polygon points="120,470 430,440 430,571 120,571" fill="#071210"/>
+<polygon points="130,202 420,178 420,362 130,392" fill="#070d10" opacity="0.8"/>
+<polygon points="134,206 416,182 416,356 134,386" fill="url(#b)"/>
+<polygon points="142,216 408,194 408,346 142,374" fill="url(#c)"/>
+<polyline points="142,300 408,272" fill="none" stroke="#1d3f4e" stroke-width="5" stroke-linecap="round"/>
+<polyline points="142,300 408,272" fill="none" stroke="#3c7f93" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+<circle cx="172" cy="297" r="8" fill="#17323e"/><circle cx="172" cy="297" r="3.4" fill="#e8f1ee"/>
+<circle cx="232" cy="290" r="8" fill="#17323e"/><circle cx="232" cy="290" r="3.4" fill="#e8f1ee"/>
+<circle cx="290" cy="284" r="8" fill="#17323e"/><circle cx="290" cy="284" r="3.4" fill="#e8f1ee"/>
+<circle cx="346" cy="279" r="8" fill="#17323e"/><circle cx="346" cy="279" r="3.4" fill="#e8f1ee"/>
+<circle cx="396" cy="273" r="10" fill="none" stroke="#17323e" stroke-width="3"/>
+<circle cx="396" cy="273" r="4" fill="#c2cfcd"/>
+<text x="172" y="325" text-anchor="middle" fill="#1d3038" font-family="DejaVu Sans" font-size="9" font-weight="bold">WESTGATE</text>
+<text x="232" y="318" text-anchor="middle" fill="#1d3038" font-family="DejaVu Sans" font-size="9" font-weight="bold">FOUNDRY</text>
+<text x="290" y="312" text-anchor="middle" fill="#1d3038" font-family="DejaVu Sans" font-size="9" font-weight="bold">ST ALBANS</text>
+<text x="346" y="307" text-anchor="middle" fill="#1d3038" font-family="DejaVu Sans" font-size="9" font-weight="bold">KILNSIDE</text>
+<rect x="370" y="292" width="52" height="13" rx="2" fill="#dde8e5"/>
+<rect x="370" y="292" width="52" height="13" rx="2" fill="none" stroke="#b0c0bd" stroke-width="0.8"/>
+<text x="172" y="252" text-anchor="middle" fill="#1d3038" font-family="DejaVu Sans" font-size="6.5" font-weight="bold">YOU ARE HERE</text>
+<polygon points="166,258 178,258 172,268" fill="#1d3038"/>
+<text x="150" y="233" fill="#5e706e" font-family="DejaVu Sans" font-size="7" font-weight="bold">LINE 4 - NORTHBOUND</text>
+<g stroke="#ffffff" stroke-width="0.7" opacity="0.4">
+<line x1="162" y1="222" x2="238" y2="340"/><line x1="268" y1="200" x2="306" y2="352"/><line x1="330" y1="340" x2="392" y2="206"/>
+</g>
+<g stroke="#8ea09d" stroke-width="0.5" opacity="0.5">
+<line x1="148" y1="262" x2="402" y2="238"/><line x1="148" y1="334" x2="402" y2="306"/>
+</g>
+<polygon points="196,194 268,188 196,374 150,374" fill="url(#d)"/>
+<circle cx="146" cy="212" r="3.6" fill="#0f1a1e"/><circle cx="146" cy="212" r="3.6" fill="none" stroke="#56686e" stroke-width="0.9"/>
+<circle cx="404" cy="188" r="3.6" fill="#0f1a1e"/><circle cx="404" cy="188" r="3.6" fill="none" stroke="#56686e" stroke-width="0.9"/>
+<circle cx="146" cy="380" r="3.6" fill="#0f1a1e"/><circle cx="146" cy="380" r="3.6" fill="none" stroke="#56686e" stroke-width="0.9"/>
+<circle cx="404" cy="350" r="3.6" fill="#0f1a1e"/><circle cx="404" cy="350" r="3.6" fill="none" stroke="#56686e" stroke-width="0.9"/>
+<rect x="120" y="20" width="310" height="551" fill="url(#v)"/>
+</g>
+</svg>

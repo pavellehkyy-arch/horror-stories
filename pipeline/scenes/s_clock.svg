@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 310 551">
+<defs>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17272d"/><stop offset="1" stop-color="#070d10"/></linearGradient>
+<linearGradient id="bz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4e56"/><stop offset="0.5" stop-color="#1b272c"/><stop offset="1" stop-color="#0c1215"/></linearGradient>
+<radialGradient id="gl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4fdcb6" stop-opacity="0.42"/><stop offset="1" stop-color="#4fdcb6" stop-opacity="0"/></radialGradient>
+<radialGradient id="v" cx="0.5" cy="0.46" r="0.66"><stop offset="0.3" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.94"/></radialGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.6" fill="#000" opacity="0.35"/></pattern>
+</defs>
+<rect width="310" height="551" fill="url(#w)"/>
+<rect y="92" width="310" height="4" fill="#2b4149" opacity="0.7"/>
+<rect y="452" width="310" height="4" fill="#2b4149" opacity="0.7"/>
+<rect x="18" y="0" width="5" height="551" fill="#22353c" opacity="0.6"/>
+<rect x="287" y="0" width="5" height="551" fill="#22353c" opacity="0.6"/>
+<rect width="310" height="30" fill="#bde9de" opacity="0.30"/>
+<ellipse cx="155" cy="272" rx="150" ry="120" fill="url(#gl)"/>
+<rect x="36" y="196" width="238" height="152" rx="10" fill="url(#bz)"/>
+<rect x="46" y="206" width="218" height="132" rx="6" fill="#030a09"/>
+<rect x="52" y="212" width="206" height="120" rx="4" fill="#04120f"/>
+<text x="155" y="296" text-anchor="middle" font-family="DejaVu Sans Mono" font-size="68" fill="#3fdfae">1:04</text>
+<text x="155" y="296" text-anchor="middle" font-family="DejaVu Sans Mono" font-size="68" fill="#bdf6e2" opacity="0.35">1:04</text>
+<rect x="52" y="212" width="206" height="120" rx="4" fill="url(#scan)"/>
+<text x="62" y="228" font-family="DejaVu Sans Mono" font-size="9" fill="#1f7a5f">LINE 4  NB</text>
+<text x="248" y="228" text-anchor="end" font-family="DejaVu Sans Mono" font-size="9" fill="#1f7a5f">CAR 1407</text>
+<text x="155" y="322" text-anchor="middle" font-family="DejaVu Sans Mono" font-size="10" fill="#1f7a5f">NEXT  -  -  -  -</text>
+<circle cx="48" cy="208" r="3" fill="#0d1a1e"/><circle cx="262" cy="208" r="3" fill="#0d1a1e"/>
+<circle cx="48" cy="336" r="3" fill="#0d1a1e"/><circle cx="262" cy="336" r="3" fill="#0d1a1e"/>
+<rect x="36" y="196" width="238" height="152" rx="10" fill="none" stroke="#0a1013" stroke-width="2"/>
+<rect width="310" height="551" fill="url(#v)"/>
+</svg>
