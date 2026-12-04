@@ -5,6 +5,11 @@ description: Kompletní recept na animované hororové video na výšku (Reels/T
 
 # Hororové video — kompletní recept
 
+> Přenositelná zkrácená verze pro instalaci do Clauda je
+> [`skills/horror-video/`](skills/horror-video/) (nebo hotový balíček
+> [`skills/horror-video.skill`](skills/horror-video.skill)).
+> Tahle stránka je plná verze pro práci uvnitř repozitáře.
+
 Tenhle repozitář **není** teorie. Je to funkční pipeline, která vyrobila
 `episodes/ep01-do-not-alight/`. Když chce uživatel „vytvořit video",
 postupuj podle téhle stránky a sahej do `recipe/` pro detaily.

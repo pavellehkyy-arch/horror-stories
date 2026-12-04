@@ -11,6 +11,24 @@ Celý obraz vzniká z SVG, které se generují v Pythonu, renderují přes
 | [`recipe/`](recipe/) | osm kapitol receptu — příběh, scénář, hlasy, zvuk, vizuál, animace, sestavení, kontrola |
 | [`pipeline/`](pipeline/) | funkční generátory a sestavovací skripty |
 | [`episodes/`](episodes/) | hotové díly |
+| [`skills/`](skills/) | přenositelný skill pro Claude |
+
+## Instalace skillu
+
+Aby Claude na „vytvoř nový díl" rovnou věděl, jak video stavět:
+
+**Přes claude.ai** — stáhni [`skills/horror-video.skill`](skills/horror-video.skill)
+a nahraj ho v nastavení mezi skilly. Funguje z jakéhokoli účtu.
+
+**Lokálně** — zkopíruj složku do adresáře se skilly:
+
+```bash
+git clone https://github.com/pavellehkyy-arch/horror-stories
+cp -r horror-stories/skills/horror-video ~/.claude/skills/
+```
+
+Skill drží pravidla formátu a technické pasti. Generátory a plnou
+dokumentaci si Claude dotáhne z tohohle repozitáře.
 
 ## Hotové díly
 
